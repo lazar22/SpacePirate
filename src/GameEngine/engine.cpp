@@ -1,0 +1,81 @@
+//
+// Created by roksa on 2026-12-22.
+//
+#include "engine.h"
+
+#include <iostream>
+
+namespace GameEngine::SpacePirate {
+    Engine::Engine(const Resolution res, const char *title) {
+        InitWindow(res.width, res.height, title);
+
+        if (!IsWindowReady()) {
+            std::cerr << "Window not ready" << std::endl;
+            exit(1);
+        }
+
+        SetTargetFPS(60);
+    }
+
+    Engine::~Engine() {
+        if (player) {
+            player->Unload();
+            delete player;
+        }
+
+        CloseWindow();
+        PHYSFS_deinit();
+    }
+
+    void Engine::Run() {
+        while (!WindowShouldClose()) {
+            BeginDrawing();
+            ClearBackground(BLACK);
+
+            Draw();
+
+            EndMode3D();
+
+            if (showFPS) {
+                DrawFPS(10, 10);
+            }
+
+            EndDrawing();
+        }
+    }
+
+    bool Engine::loadAssets(char **argv) {
+        if (!PHYSFS_init(argv[0]) || !PHYSFS_mount("assets.pak", nullptr, 1)) {
+            std::cerr << "Failed to mount assets.pak" << std::endl;
+            return true;
+        }
+
+        SetLoadFileDataCallback(LoadFromDisk);
+
+        const auto shipOpt = LoadJsonFile("data/player/starter_ship.json");
+        if (!shipOpt) {
+            std::cerr << "Failed to load starter_ship.json" << std::endl;
+            CloseWindow();
+            exit(1);
+        }
+
+        player = new Game::SpacePirate::PlayerController({0, 1, 0}, *shipOpt, defaultKeyBindings);
+        return false;
+    }
+
+    void Engine::unloadAssets() {
+    }
+
+    void Engine::Draw() {
+        player->Update(GetFrameTime());
+
+        BeginMode3D(player->GetCamera());
+
+        player->Draw();
+        DrawCircle3D({0.0f, 0.0f, 0.0f}, 3.0f, {1.0f, 0.0f, 0.0f}, 90.0f, YELLOW);
+        DrawGrid(20, 1.0f);
+    }
+
+    void Engine::DrawFPS(int x, int y) {
+    }
+}

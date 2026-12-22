@@ -25,7 +25,9 @@ find_package(PhysFS CONFIG REQUIRED)
 
 target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
-add_executable(SpacePirate ${SPACEPIRATE_SOURCES})
+add_executable(SpacePirate ${SPACEPIRATE_SOURCES}
+        src/GameEngine/engine.h
+        src/GameEngine/engine.cpp)
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"

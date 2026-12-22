@@ -1,0 +1,57 @@
+//
+// Created by roksa on 2026-12-22.
+//
+
+#ifndef SPACEPIRATE_ENGINE_H
+#define SPACEPIRATE_ENGINE_H
+
+#include "KeyBindings.h"
+#include "JSONReader/JsonReader.h"
+
+#include "Game/Player/PlayerController.h"
+
+namespace GameEngine::SpacePirate {
+    struct Resolution {
+        int width{1280};
+        int height{720};
+    };
+
+    class Engine {
+    public:
+        Engine(Resolution res, const char *title);
+
+        ~Engine(void);
+
+        Engine(const Engine &) = delete;
+
+        Engine &operator=(const Engine &) = delete;
+
+        Engine(Engine &&) = delete;
+
+        Engine &operator=(Engine &&) = delete;
+
+        Engine(const Engine &&) = delete;
+
+        Engine &operator=(const Engine &&) = delete;
+
+    public:
+        void Run(void);
+
+        bool loadAssets(char **argv);
+
+    private:
+        void unloadAssets(void);
+
+        void Draw(void);
+
+        void DrawFPS(int x, int y);
+
+    private:
+        const KeyBindings defaultKeyBindings;
+        Game::SpacePirate::PlayerController *player{nullptr};
+
+        bool showFPS{true};
+    };
+}
+
+#endif //SPACEPIRATE_ENGINE_H
