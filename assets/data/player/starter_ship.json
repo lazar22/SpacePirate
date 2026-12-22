@@ -1,5 +1,5 @@
 {
-  "id": "player",
+  "id": "starter_ship",
   "speed_stats": {
     "speed": 5.0,
     "acceleration": 20.0,
@@ -10,7 +10,7 @@
       "max": 100.0,
       "current": 100.0
     },
-    "ful": {
+    "fuel": {
       "max": 100.0,
       "current": 100.0
     },
@@ -32,5 +32,7 @@
     "max_speed_increase": 0,
     "max_acceleration_increase": 0
   },
-  "player_model_path": "assets/models/player/player.obj"
+  "player_model_path": "models/player/starterShip/starter_ship.gltf",
+  "model_size": 2.0,
+  "isUnlocked": true
 }

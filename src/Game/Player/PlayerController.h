@@ -7,16 +7,42 @@
 
 #include "MovementController/MovementController.h"
 
+#include <nlohmann/json.hpp>
+
 namespace Game::SpacePirate {
+    struct BarStat {
+        float max{100.0f};
+        float current{100.0f};
+    };
+
+    struct PlayerBars {
+        BarStat health{};
+        BarStat fuel{};
+        BarStat plasma{};
+        BarStat shield{};
+    };
+
     class PlayerController {
     public:
-        PlayerController(Vector3 startPos, GameEngine::SpacePirate::KeyBindings keyBindings);
+        PlayerController(Vector3 startPos, const nlohmann::json &ship,
+                         GameEngine::SpacePirate::KeyBindings keyBindings);
+
+        ~PlayerController() { Unload(); };
 
         void Update(float deltaTime);
 
         void Draw(void) const;
 
         [[nodiscard]] Camera3D GetCamera(void) const { return m_playerCam; }
+
+        void Unload(void);
+
+    private:
+        void loadStats(const nlohmann::json &stats);
+
+        void loadBars(const nlohmann::json &barsJson, const std::string_view key, BarStat &out);
+
+        void loadModel(const std::string &modelPath);
 
     private:
         Vector3 m_camOffset = {10.0f, 10.0f, 10.0f};
@@ -25,12 +51,21 @@ namespace Game::SpacePirate {
 
         Mesh m_playerMesh;
         Model m_playerModel;
+        bool hasModel{false};
+
+        float m_modelSize = 2.0f;
+        float m_modelScale = 1.0f;
 
         MovementController *m_movementController{nullptr};
 
-        static constexpr float m_speed{5.0f};
-        static constexpr float m_acceleration{20.0f};
-        static constexpr float m_drag{2.5f};
+        float m_speed{5.0f};
+        float m_acceleration{20.0f};
+        float m_drag{2.5f};
+
+        BarStat m_healthBar{100.0f};
+        BarStat m_fuelBar{100.0f};
+        BarStat m_plasmaBar{100.0f};
+        BarStat m_shieldBar{100.0f};
 
         float m_FOV{60.0f};
     };

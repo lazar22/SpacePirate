@@ -10,7 +10,11 @@
 #include "raymath.h"
 
 namespace Game::SpacePirate {
-    PlayerController::PlayerController(const Vector3 startPos, GameEngine::SpacePirate::KeyBindings keyBindings) {
+    PlayerController::PlayerController(const Vector3 startPos,
+                                       const nlohmann::json &ship,
+                                       GameEngine::SpacePirate::KeyBindings keyBindings) {
+        loadStats(ship);
+
         PlayerMovement stats;
         stats.speed = m_speed;
         stats.acceleration = m_acceleration;
@@ -24,9 +28,6 @@ namespace Game::SpacePirate {
         m_playerCam.up = {0.0f, 1.0f, 0.0f};
         m_playerCam.fovy = m_FOV;
         m_playerCam.projection = CAMERA_PERSPECTIVE;
-
-        m_playerMesh = GenMeshSphere(1.0f, 16, 16);
-        m_playerModel = LoadModelFromMesh(m_playerMesh);
     }
 
     void PlayerController::Update(const float deltaTime) {
@@ -43,6 +44,76 @@ namespace Game::SpacePirate {
     }
 
     void PlayerController::Draw(void) const {
-        DrawModelEx(m_playerModel, m_currentPos, {0.0f, 0.0f, 1.0f}, 90.0f, {1.8f, 0.8f, 1.0f}, RED);
+        if (!hasModel) {
+            std::cerr << "No model loaded" << std::endl;
+            return;
+        }
+
+        DrawModel(m_playerModel, m_currentPos, m_modelScale, WHITE);
+    }
+
+    void PlayerController::Unload() {
+        if (hasModel) {
+            UnloadModel(m_playerModel);
+            m_playerModel = {};
+            hasModel = false;
+        }
+    }
+
+    void PlayerController::loadStats(const nlohmann::json &stats) {
+        if (stats.contains("speed_stats") && stats["speed_stats"].is_object()) {
+            m_speed = stats["speed_stats"]["speed"];
+            m_acceleration = stats["speed_stats"]["acceleration"];
+            m_drag = stats["speed_stats"]["drag"];
+        } else {
+            std::cerr << "Failed to load stats from: " << stats << std::endl;
+        }
+
+        if (stats.contains("bars") && stats["bars"].is_object()) {
+            const auto &bars = stats["bars"];
+            loadBars(bars, "health", m_healthBar);
+            loadBars(bars, "fuel", m_fuelBar);
+            loadBars(bars, "plasma", m_plasmaBar);
+            loadBars(bars, "shield", m_shieldBar);
+        }
+
+        m_modelSize = stats.value("model_size", 2.0f);
+        loadModel(stats["player_model_path"]);
+    }
+
+    void PlayerController::loadBars(const nlohmann::json &barsJson, const std::string_view key, BarStat &out) {
+        if (!barsJson.contains(key) || !barsJson[key].is_object()) {
+            std::cerr << "Failed to load bar stats from: " << barsJson << std::endl;
+            return;
+        }
+
+        const auto &entry = barsJson[key];
+        out.max = entry.value("max", out.max);
+        out.current = entry.value("current", out.current);
+    }
+
+    void PlayerController::loadModel(const std::string &modelPath) {
+        if (hasModel) {
+            UnloadModel(m_playerModel);
+            m_playerModel = {};
+            hasModel = false;
+        }
+
+        if (!modelPath.empty()) {
+            m_playerModel = LoadModel(modelPath.c_str());
+            hasModel = (m_playerModel.meshCount > 0);
+        }
+
+        if (!hasModel) {
+            std::cerr << "Failed to load model from: " << modelPath << std::endl;
+            Mesh fallbackMesh = GenMeshSphere(1.0f, 16, 16);
+            m_playerModel = LoadModelFromMesh(fallbackMesh);
+            hasModel = true;
+        }
+
+        const BoundingBox box = GetModelBoundingBox(m_playerModel);
+        const Vector3 size = Vector3Subtract(box.max, box.min);
+        const float largest = std::max({size.x, size.y, size.z});
+        m_modelScale = largest > 0.0f ? m_modelSize / largest : 1.0f;
     }
 }

@@ -20,13 +20,22 @@ set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
 add_subdirectory("${RAYLIB_SRC_DIR}" "${CMAKE_BINARY_DIR}/raylib-build")
 
+find_package(nlohmann_json CONFIG REQUIRED)
+find_package(PhysFS CONFIG REQUIRED)
+
+target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
+
 add_executable(SpacePirate ${SPACEPIRATE_SOURCES})
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-target_link_libraries(SpacePirate PRIVATE raylib)
+target_link_libraries(SpacePirate PRIVATE
+        raylib
+        nlohmann_json::nlohmann_json
+        $<IF:$<TARGET_EXISTS:PhysFS::PhysFS>,PhysFS::PhysFS,PhysFS::PhysFS-static>   # new
+)
 
 if (WIN32)
     target_link_libraries(SpacePirate PRIVATE winmm gdi32 opengl32)
