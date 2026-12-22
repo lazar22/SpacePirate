@@ -17,7 +17,7 @@ file(GLOB_RECURSE SPACEPIRATE_SOURCES CONFIGURE_DEPENDS
 )
 
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(BUILD_GAMES    OFF CACHE BOOL "" FORCE)
+set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
 add_subdirectory("${RAYLIB_SRC_DIR}" "${CMAKE_BINARY_DIR}/raylib-build")
 
 add_executable(SpacePirate ${SPACEPIRATE_SOURCES})
@@ -28,10 +28,29 @@ target_include_directories(SpacePirate PRIVATE
 
 target_link_libraries(SpacePirate PRIVATE raylib)
 
-if(WIN32)
+if (WIN32)
     target_link_libraries(SpacePirate PRIVATE winmm gdi32 opengl32)
-endif()
+endif ()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
     list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
-endif()
+endif ()
+
+set(ASSETS_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+set(ASSETS_PAK_OUT "$<TARGET_FILE_DIR:SpacePirate>/assets.pak")
+
+if (EXISTS "${ASSETS_SRC_DIR}")
+    file(GLOB_RECURSE SPACEPIRATE_ASSETS CONFIGURE_DEPENDS
+            "${ASSETS_SRC_DIR}/*"
+    )
+
+    add_custom_target(PackAssets
+            COMMAND ${CMAKE_COMMAND} -E remove -f "${ASSETS_PAK_OUT}"
+            COMMAND ${CMAKE_COMMAND} -E tar "cf" "${ASSETS_PAK_OUT}" --format=zip -- .
+            WORKING_DIRECTORY "${ASSETS_SRC_DIR}"
+            COMMENT "Packing assets into assets.pak"
+            VERBATIM
+    )
+
+    add_dependencies(SpacePirate PackAssets)
+endif ()

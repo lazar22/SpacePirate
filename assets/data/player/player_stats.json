@@ -1,0 +1,36 @@
+{
+  "id": "player",
+  "speed_stats": {
+    "speed": 5.0,
+    "acceleration": 20.0,
+    "drag": 2.5
+  },
+  "bars": {
+    "health": {
+      "max": 100.0,
+      "current": 100.0
+    },
+    "ful": {
+      "max": 100.0,
+      "current": 100.0
+    },
+    "plasma": {
+      "max": 100.0,
+      "current": 100.0
+    },
+    "shield": {
+      "max": 100.0,
+      "current": 100.0
+    }
+  },
+  "upgrades": {
+    "speed_multiplier": 1,
+    "max_health_increase": 0,
+    "max_ful_increase": 0,
+    "max_plasma_increase": 0,
+    "max_shield_increase": 0,
+    "max_speed_increase": 0,
+    "max_acceleration_increase": 0
+  },
+  "player_model_path": "assets/models/player/player.obj"
+}
