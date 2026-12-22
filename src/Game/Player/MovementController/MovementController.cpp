@@ -19,10 +19,10 @@ namespace Game::SpacePirate {
     bool MovementController::move(const float deltaTime, Vector3 &currentPos) {
         Vector3 moveDir{0.0f, 0.0f, 0.0f};
 
-        if (IsKeyDown(m_keyBindings.forwardKey)) moveDir.z -= 1.0f;
-        if (IsKeyDown(m_keyBindings.backwardKey)) moveDir.z += 1.0f;
-        if (IsKeyDown(m_keyBindings.leftKey)) moveDir.x -= 1.0f;
-        if (IsKeyDown(m_keyBindings.rightKey)) moveDir.x += 1.0f;
+        if (IsKeyDown(m_keyBindings.forwardKey)) moveDir.z += 1.0f;
+        if (IsKeyDown(m_keyBindings.backwardKey)) moveDir.z -= 1.0f;
+        if (IsKeyDown(m_keyBindings.leftKey)) moveDir.x += 1.0f;
+        if (IsKeyDown(m_keyBindings.rightKey)) moveDir.x -= 1.0f;
 
 
         const bool hasInput = Vector3LengthSqr(moveDir) > 0.0f;

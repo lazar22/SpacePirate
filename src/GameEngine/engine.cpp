@@ -76,6 +76,7 @@ namespace GameEngine::SpacePirate {
         DrawGrid(20, 1.0f);
     }
 
-    void Engine::DrawFPS(int x, int y) {
+    void Engine::DrawFPS(const int x, const int y) {
+        DrawText(std::to_string(GetFPS()).c_str(), x, y, 20, GREEN);
     }
 }

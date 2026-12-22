@@ -37,6 +37,8 @@ namespace Game::SpacePirate {
 
         void Unload(void);
 
+        Vector3 GetCamOffset(void) const { return m_camOffset; }
+
     private:
         void loadStats(const nlohmann::json &stats);
 
@@ -45,7 +47,7 @@ namespace Game::SpacePirate {
         void loadModel(const std::string &modelPath);
 
     private:
-        Vector3 m_camOffset = {10.0f, 10.0f, 10.0f};
+        Vector3 m_camOffset = {0.0f, 2.8f, -6.9f};
         Vector3 m_currentPos;
         Camera3D m_playerCam;
 

@@ -12,7 +12,7 @@
 namespace Game::SpacePirate {
     PlayerController::PlayerController(const Vector3 startPos,
                                        const nlohmann::json &ship,
-                                       GameEngine::SpacePirate::KeyBindings keyBindings) {
+                                       const GameEngine::SpacePirate::KeyBindings keyBindings) {
         loadStats(ship);
 
         PlayerMovement stats;
@@ -34,12 +34,6 @@ namespace Game::SpacePirate {
         if (m_movementController->move(deltaTime, m_currentPos)) {
             m_playerCam.target = m_currentPos;
             m_playerCam.position = Vector3Add(m_currentPos, m_camOffset);
-
-            std::cout << "Moved: " <<
-                    "[x: " << m_currentPos.x <<
-                    ", y: " << m_currentPos.y <<
-                    ", z: " << m_currentPos.z
-                    << "]" << std::endl;
         }
     }
 
