@@ -15,6 +15,8 @@ namespace GameEngine::SpacePirate {
         }
 
         SetTargetFPS(60);
+
+        DisableCursor();
     }
 
     Engine::~Engine() {
@@ -38,6 +40,14 @@ namespace GameEngine::SpacePirate {
 
             if (showFPS) {
                 DrawFPS(10, 10);
+            }
+
+            if (IsKeyPressed(KEY_TAB)) {
+                if (IsCursorHidden()) {
+                    EnableCursor();
+                } else {
+                    DisableCursor();
+                }
             }
 
             EndDrawing();

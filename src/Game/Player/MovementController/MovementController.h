@@ -15,18 +15,31 @@ namespace Game::SpacePirate {
         float drag{0};
     };
 
+    struct PlayerRotation {
+        float maxPitch{0};
+        float maxRoll{0};
+        float returnDelay{0};
+        float returnSpeed{0};
+    };
 
     class MovementController {
     public:
-        MovementController(PlayerMovement movementStats, GameEngine::SpacePirate::KeyBindings keyBindings);
+        MovementController(PlayerMovement movementStats,
+                           PlayerRotation rotationStats,
+                           GameEngine::SpacePirate::KeyBindings keyBindings);
 
-        bool move(float deltaTime, Vector3 &currentPos);
+        bool move(float deltaTime, Vector3 &currentPos, Vector3 &rotation);
+
+        bool rotate(float deltaTime, Vector3 &rotation);
 
     private:
         Vector3 m_velocity{0.0f, 0.0f, 0.0f};
 
-        PlayerMovement m_stats;
+        float m_mouseIdleTimer{0.0f};
+        float m_mouseSensitivity{0.003f};
 
+        PlayerMovement m_stats;
+        PlayerRotation m_rotationStats;
         GameEngine::SpacePirate::KeyBindings m_keyBindings;
     };
 }

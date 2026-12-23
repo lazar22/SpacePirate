@@ -49,6 +49,7 @@ namespace Game::SpacePirate {
     private:
         Vector3 m_camOffset = {0.0f, 2.8f, -6.9f};
         Vector3 m_currentPos;
+        Vector3 m_rotation{0.0f, 0.0f, 0.0f};
         Camera3D m_playerCam;
 
         Mesh m_playerMesh;
@@ -57,12 +58,12 @@ namespace Game::SpacePirate {
 
         float m_modelSize = 2.0f;
         float m_modelScale = 1.0f;
+        float m_modelRotationAngle = 0.0f;
 
         MovementController *m_movementController{nullptr};
 
-        float m_speed{5.0f};
-        float m_acceleration{20.0f};
-        float m_drag{2.5f};
+        PlayerMovement m_movementStats{};
+        PlayerRotation m_rotationStats{};
 
         BarStat m_healthBar{100.0f};
         BarStat m_fuelBar{100.0f};

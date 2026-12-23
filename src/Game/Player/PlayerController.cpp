@@ -15,12 +15,7 @@ namespace Game::SpacePirate {
                                        const GameEngine::SpacePirate::KeyBindings keyBindings) {
         loadStats(ship);
 
-        PlayerMovement stats;
-        stats.speed = m_speed;
-        stats.acceleration = m_acceleration;
-        stats.drag = m_drag;
-
-        m_movementController = new MovementController(stats, keyBindings);
+        m_movementController = new MovementController(m_movementStats, m_rotationStats, keyBindings);
         m_currentPos = startPos;
 
         m_playerCam.position = Vector3Add(m_currentPos, m_camOffset);
@@ -31,10 +26,14 @@ namespace Game::SpacePirate {
     }
 
     void PlayerController::Update(const float deltaTime) {
-        if (m_movementController->move(deltaTime, m_currentPos)) {
-            m_playerCam.target = m_currentPos;
-            m_playerCam.position = Vector3Add(m_currentPos, m_camOffset);
-        }
+        m_movementController->rotate(deltaTime, m_rotation);
+        m_movementController->move(deltaTime, m_currentPos, m_rotation);
+
+        const Matrix look = MatrixMultiply(MatrixRotateX(m_rotation.x), MatrixRotateY(m_rotation.y));
+        m_playerModel.transform = MatrixMultiply(MatrixRotateZ(m_rotation.z), look);
+
+        m_playerCam.position = Vector3Add(m_currentPos, Vector3Transform(m_camOffset, look));
+        m_playerCam.target = m_currentPos;
     }
 
     void PlayerController::Draw(void) const {
@@ -56,11 +55,20 @@ namespace Game::SpacePirate {
 
     void PlayerController::loadStats(const nlohmann::json &stats) {
         if (stats.contains("speed_stats") && stats["speed_stats"].is_object()) {
-            m_speed = stats["speed_stats"]["speed"];
-            m_acceleration = stats["speed_stats"]["acceleration"];
-            m_drag = stats["speed_stats"]["drag"];
+            m_movementStats.speed = stats["speed_stats"]["speed"];
+            m_movementStats.acceleration = stats["speed_stats"]["acceleration"];
+            m_movementStats.drag = stats["speed_stats"]["drag"];
         } else {
-            std::cerr << "Failed to load stats from: " << stats << std::endl;
+            std::cerr << "Failed to load speed stats from: " << stats << std::endl;
+        }
+
+        if (stats.contains("rotation_stats") && stats["rotation_stats"].is_object()) {
+            m_rotationStats.maxPitch = stats["rotation_stats"]["max_pitch"];
+            m_rotationStats.maxRoll = stats["rotation_stats"]["max_roll"];
+            m_rotationStats.returnDelay = stats["rotation_stats"]["return_delay"];
+            m_rotationStats.returnSpeed = stats["rotation_stats"]["return_speed"];
+        } else {
+            std::cerr << "Failed to load rotation stats from: " << stats << std::endl;
         }
 
         if (stats.contains("bars") && stats["bars"].is_object()) {
