@@ -28,6 +28,7 @@ namespace Game::SpacePirate {
     void PlayerController::Update(const float deltaTime) {
         m_movementController->rotate(deltaTime, m_rotation);
         m_movementController->move(deltaTime, m_currentPos, m_rotation);
+        m_movementController->boost(m_boostBar.current, m_boostBar.max, deltaTime);
 
         const Matrix look = MatrixMultiply(MatrixRotateX(m_rotation.x), MatrixRotateY(m_rotation.y));
         m_playerModel.transform = MatrixMultiply(MatrixRotateZ(m_rotation.z), look);
@@ -43,6 +44,17 @@ namespace Game::SpacePirate {
         }
 
         DrawModel(m_playerModel, m_currentPos, m_modelScale, WHITE);
+    }
+
+    void PlayerController::DrawUI() const {
+        constexpr float barWidth = 20.0f;
+        constexpr float baseX = 10.0f;
+        constexpr float offset = 10.0f;
+
+        DrawRectangleV({baseX + barWidth + offset, 50}, {barWidth, m_healthBar.current}, GREEN);
+        DrawRectangleV({baseX + (barWidth + offset) * 2, 50}, {barWidth, m_boostBar.current}, BLUE);
+        DrawRectangleV({baseX + (barWidth + offset) * 3, 50}, {barWidth, m_plasmaBar.current}, RED);
+        DrawRectangleV({baseX + (barWidth + offset) * 4, 50}, {barWidth, m_shieldBar.current}, PURPLE);
     }
 
     void PlayerController::Unload() {
@@ -62,6 +74,14 @@ namespace Game::SpacePirate {
             std::cerr << "Failed to load speed stats from: " << stats << std::endl;
         }
 
+        if (stats.contains("boost_stats") && stats["boost_stats"].is_object()) {
+            m_movementStats.boost_speed = stats["boost_stats"]["speed"];
+            m_movementStats.boost_drain = stats["boost_stats"]["drain"];
+            m_movementStats.boost_refill = stats["boost_stats"]["refill"];
+        } else {
+            std::cerr << "Failed to load boost stats from: " << stats << std::endl;
+        }
+
         if (stats.contains("rotation_stats") && stats["rotation_stats"].is_object()) {
             m_rotationStats.maxPitch = stats["rotation_stats"]["max_pitch"];
             m_rotationStats.maxRoll = stats["rotation_stats"]["max_roll"];
@@ -75,6 +95,7 @@ namespace Game::SpacePirate {
             const auto &bars = stats["bars"];
             loadBars(bars, "health", m_healthBar);
             loadBars(bars, "fuel", m_fuelBar);
+            loadBars(bars, "boost", m_boostBar);
             loadBars(bars, "plasma", m_plasmaBar);
             loadBars(bars, "shield", m_shieldBar);
         }

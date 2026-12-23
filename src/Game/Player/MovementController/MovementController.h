@@ -13,6 +13,10 @@ namespace Game::SpacePirate {
         float speed{0};
         float acceleration{0};
         float drag{0};
+
+        float boost_speed{0};
+        float boost_drain{0};
+        float boost_refill{0};
     };
 
     struct PlayerRotation {
@@ -30,6 +34,8 @@ namespace Game::SpacePirate {
 
         bool move(float deltaTime, Vector3 &currentPos, Vector3 &rotation);
 
+        bool boost(float &current, float max, float deltaTime);
+
         bool rotate(float deltaTime, Vector3 &rotation);
 
     private:
@@ -37,6 +43,12 @@ namespace Game::SpacePirate {
 
         float m_mouseIdleTimer{0.0f};
         float m_mouseSensitivity{0.003f};
+
+        float m_speed{0.0f};
+        float m_boostConsumption{0.0f};
+
+        bool m_wasBoosting{false};
+        bool m_boostLocked{false};
 
         PlayerMovement m_stats;
         PlayerRotation m_rotationStats;

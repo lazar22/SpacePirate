@@ -5,6 +5,11 @@
     "acceleration": 20.0,
     "drag": 2.5
   },
+  "boost_stats": {
+    "speed": 7.0,
+    "drain": 6.0,
+    "refill": 3.0
+  },
   "rotation_stats": {
     "max_pitch": 1,
     "max_roll": 0.6,
@@ -17,6 +22,10 @@
       "current": 100.0
     },
     "fuel": {
+      "max": 100.0,
+      "current": 100.0
+    },
+    "boost": {
       "max": 100.0,
       "current": 100.0
     },

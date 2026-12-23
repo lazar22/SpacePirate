@@ -44,6 +44,8 @@ namespace GameEngine::SpacePirate {
 
         void Draw(void);
 
+        void DrawUI(void);
+
         void DrawFPS(int x, int y);
 
     private:

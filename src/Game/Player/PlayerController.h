@@ -18,6 +18,7 @@ namespace Game::SpacePirate {
     struct PlayerBars {
         BarStat health{};
         BarStat fuel{};
+        BarStat boost{};
         BarStat plasma{};
         BarStat shield{};
     };
@@ -32,6 +33,8 @@ namespace Game::SpacePirate {
         void Update(float deltaTime);
 
         void Draw(void) const;
+
+        void DrawUI(void) const;
 
         [[nodiscard]] Camera3D GetCamera(void) const { return m_playerCam; }
 
@@ -67,6 +70,7 @@ namespace Game::SpacePirate {
 
         BarStat m_healthBar{100.0f};
         BarStat m_fuelBar{100.0f};
+        BarStat m_boostBar{100.0f};
         BarStat m_plasmaBar{100.0f};
         BarStat m_shieldBar{100.0f};
 

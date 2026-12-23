@@ -16,6 +16,8 @@ namespace Game::SpacePirate {
         m_stats = movementStats;
         m_rotationStats = rotationStats;
         m_keyBindings = keyBindings;
+
+        m_speed = m_stats.speed;
     }
 
     bool MovementController::move(const float deltaTime, Vector3 &currentPos, Vector3 &rotation) {
@@ -31,8 +33,8 @@ namespace Game::SpacePirate {
             m_velocity = Vector3Add(m_velocity, Vector3Scale(moveDir, m_stats.acceleration * deltaTime));
 
             const float speedSq = Vector3LengthSqr(m_velocity);
-            if (speedSq > m_stats.speed * m_stats.speed) {
-                m_velocity = Vector3Scale(Vector3Normalize(m_velocity), m_stats.speed);
+            if (speedSq > m_speed * m_speed) {
+                m_velocity = Vector3Scale(Vector3Normalize(m_velocity), m_speed);
             }
         } else {
             const float dumping = std::exp(-m_stats.drag * deltaTime);
@@ -49,6 +51,33 @@ namespace Game::SpacePirate {
 
         currentPos = Vector3Add(currentPos, Vector3Scale(m_velocity, deltaTime));
         return true;
+    }
+
+    bool MovementController::boost(float &current, const float max, const float deltaTime) {
+        const bool shift = IsKeyDown(KEY_LEFT_SHIFT);
+        if (!shift) m_boostLocked = false;
+
+        const bool boosting = shift && !m_boostLocked && current > 0.0f;
+
+        if (boosting != m_wasBoosting) {
+            m_boostConsumption = 0.0f;
+            m_wasBoosting = boosting;
+        }
+
+        const float rate = boosting ? m_stats.boost_drain : m_stats.boost_refill;
+        m_boostConsumption += rate * deltaTime;
+
+        if (boosting) {
+            current = Clamp(current - m_boostConsumption * deltaTime, 0.0f, max);
+            if (current <= 0.0f) m_boostLocked = true;
+            m_speed = m_stats.boost_speed;
+        } else {
+            current = Clamp(current + m_boostConsumption * deltaTime, 0.0f, max);
+            if (current >= max) m_boostConsumption = 0.0f;
+            m_speed = m_stats.speed;
+        }
+
+        return boosting;
     }
 
     // Feels Wierd further work needed

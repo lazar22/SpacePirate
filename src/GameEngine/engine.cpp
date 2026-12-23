@@ -35,12 +35,8 @@ namespace GameEngine::SpacePirate {
             ClearBackground(BLACK);
 
             Draw();
-
             EndMode3D();
-
-            if (showFPS) {
-                DrawFPS(10, 10);
-            }
+            DrawUI();
 
             if (IsKeyPressed(KEY_TAB)) {
                 if (IsCursorHidden()) {
@@ -84,6 +80,11 @@ namespace GameEngine::SpacePirate {
         player->Draw();
         DrawCircle3D({0.0f, 0.0f, 0.0f}, 3.0f, {1.0f, 0.0f, 0.0f}, 90.0f, YELLOW);
         DrawGrid(20, 1.0f);
+    }
+
+    void Engine::DrawUI() {
+        DrawFPS(10, 10);
+        player->DrawUI();
     }
 
     void Engine::DrawFPS(const int x, const int y) {
