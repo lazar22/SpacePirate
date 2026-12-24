@@ -9,6 +9,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "CameraController/CameraController.h"
+
 namespace Game::SpacePirate {
     struct BarStat {
         float max{100.0f};
@@ -36,7 +38,7 @@ namespace Game::SpacePirate {
 
         void DrawUI(void) const;
 
-        [[nodiscard]] Camera3D GetCamera(void) const { return m_playerCam; }
+        [[nodiscard]] Camera3D GetCamera(void) const { return m_camera; }
 
         void Unload(void);
 
@@ -53,7 +55,9 @@ namespace Game::SpacePirate {
         Vector3 m_camOffset = {0.0f, 2.8f, -6.9f};
         Vector3 m_currentPos;
         Vector3 m_rotation{0.0f, 0.0f, 0.0f};
-        Camera3D m_playerCam;
+
+        CameraController *m_playerCam;
+        Camera3D m_camera;
 
         Mesh m_playerMesh;
         Model m_playerModel;

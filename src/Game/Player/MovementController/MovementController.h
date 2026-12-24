@@ -32,11 +32,13 @@ namespace Game::SpacePirate {
                            PlayerRotation rotationStats,
                            GameEngine::SpacePirate::KeyBindings keyBindings);
 
-        bool move(float deltaTime, Vector3 &currentPos, Vector3 &rotation);
+        bool move(float deltaTime, Vector3 &currentPos, const Vector3 &rotation);
 
         bool boost(float &current, float max, float deltaTime);
 
         bool rotate(float deltaTime, Vector3 &rotation);
+
+        float getSpeed() const { return m_speed; }
 
     private:
         Vector3 m_velocity{0.0f, 0.0f, 0.0f};

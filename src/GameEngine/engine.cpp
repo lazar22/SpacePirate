@@ -78,8 +78,11 @@ namespace GameEngine::SpacePirate {
         BeginMode3D(player->GetCamera());
 
         player->Draw();
+
+#if (DEBUG)
         DrawCircle3D({0.0f, 0.0f, 0.0f}, 3.0f, {1.0f, 0.0f, 0.0f}, 90.0f, YELLOW);
         DrawGrid(20, 1.0f);
+#endif
     }
 
     void Engine::DrawUI() {

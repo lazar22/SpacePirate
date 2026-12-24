@@ -20,7 +20,7 @@ namespace Game::SpacePirate {
         m_speed = m_stats.speed;
     }
 
-    bool MovementController::move(const float deltaTime, Vector3 &currentPos, Vector3 &rotation) {
+    bool MovementController::move(const float deltaTime, Vector3 &currentPos, const Vector3 &rotation) {
         Vector3 moveDir{0.0f, 0.0f, 0.0f};
 
         if (IsKeyDown(m_keyBindings.forwardKey)) moveDir.z += 1.0f;

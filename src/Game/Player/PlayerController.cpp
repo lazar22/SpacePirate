@@ -8,6 +8,7 @@
 #include <ostream>
 
 #include "raymath.h"
+#include "CameraController/CameraController.h"
 
 namespace Game::SpacePirate {
     PlayerController::PlayerController(const Vector3 startPos,
@@ -18,11 +19,8 @@ namespace Game::SpacePirate {
         m_movementController = new MovementController(m_movementStats, m_rotationStats, keyBindings);
         m_currentPos = startPos;
 
-        m_playerCam.position = Vector3Add(m_currentPos, m_camOffset);
-        m_playerCam.target = m_currentPos;
-        m_playerCam.up = {0.0f, 1.0f, 0.0f};
-        m_playerCam.fovy = m_FOV;
-        m_playerCam.projection = CAMERA_PERSPECTIVE;
+        m_playerCam = new CameraController(m_currentPos);
+        // m_playerCam = CameraController(startPos).GetCamera();
     }
 
     void PlayerController::Update(const float deltaTime) {
@@ -33,8 +31,9 @@ namespace Game::SpacePirate {
         const Matrix look = MatrixMultiply(MatrixRotateX(m_rotation.x), MatrixRotateY(m_rotation.y));
         m_playerModel.transform = MatrixMultiply(MatrixRotateZ(m_rotation.z), look);
 
-        m_playerCam.position = Vector3Add(m_currentPos, Vector3Transform(m_camOffset, look));
-        m_playerCam.target = m_currentPos;
+        // m_playerCam.position = Vector3Add(m_currentPos, Vector3Transform(m_camOffset, look));
+        // m_playerCam.target = m_currentPos;
+        m_camera = m_playerCam->GetCamera(m_movementController->getSpeed(), m_currentPos, look, deltaTime);
     }
 
     void PlayerController::Draw(void) const {
