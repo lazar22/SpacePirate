@@ -29,7 +29,10 @@ add_executable(SpacePirate ${SPACEPIRATE_SOURCES}
         src/GameEngine/engine.h
         src/GameEngine/engine.cpp
         src/Game/Player/CameraController/CameraController.cpp
-        src/Game/Player/CameraController/CameraController.h)
+        src/Game/Player/CameraController/CameraController.h
+        src/GameEngine/ChunkRendering/GridKey.h
+        src/GameEngine/ChunkRendering/WorldManager.cpp
+        src/GameEngine/ChunkRendering/WorldManager.h)
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
