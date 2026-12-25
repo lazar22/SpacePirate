@@ -18,6 +18,7 @@ namespace Game::SpacePirate {
         float tiltZ{0};
         bool isStatic{false}; // Attract oder body's but it doesn't move itself
         bool doseOrbit{false};
+        bool tune{false};
     };
 
     class CelestialBodyManager {
@@ -45,12 +46,15 @@ namespace Game::SpacePirate {
     private:
         void RotateAroundItself(float deltaTime);
 
+        bool FindRingCenter(const Model &model, Vector3 &result);
+
     private:
         BodyStats m_stats;
 
         Vector3 m_position{};
         Vector3 m_rotation{};
         Vector3 m_velocity{};
+        Vector3 m_center{};
 
         Vector3 m_spinAxis{};
 
