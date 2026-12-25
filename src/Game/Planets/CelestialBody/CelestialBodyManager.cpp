@@ -29,6 +29,8 @@ namespace Game::SpacePirate {
             m_stats.radius = path["specification"]["radius"];
             m_stats.surfaceGravity = path["specification"]["surface_gravity"];
             m_stats.spinSpeed = path["specification"]["spin_speed"];
+            m_stats.tiltX = path["specification"].value("tilt_x", 0.0f);
+            m_stats.tiltZ = path["specification"].value("tilt_z", 0.0f);
             m_stats.isStatic = path["specification"]["is_static"];
             m_stats.doseOrbit = path["specification"]["dose_orbit"];
         }
@@ -41,7 +43,13 @@ namespace Game::SpacePirate {
 
     void CelestialBodyManager::RotateAroundItself(const float deltaTime) {
         m_rotation.y = std::fmod(m_rotation.y + m_stats.spinSpeed * DEG2RAD * deltaTime, 2.0f * PI);
-        m_model.SetTransform(MatrixRotateY(m_rotation.y));
+
+        const Matrix tilt = MatrixMultiply(MatrixRotateX(m_stats.tiltX * DEG2RAD),
+                                           MatrixRotateZ(m_stats.tiltZ * DEG2RAD));
+
+        const Vector3 axis = Vector3Transform({0.0f, 1.0f, 0.0f}, tilt);
+
+        m_model.SetTransform(MatrixRotate(axis, m_rotation.y));
     }
 
     void CelestialBodyManager::SetOrbit(const CelestialBodyManager *parent,

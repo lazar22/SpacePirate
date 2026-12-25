@@ -14,6 +14,8 @@ namespace Game::SpacePirate {
         float radius{0};
         float surfaceGravity{0};
         float spinSpeed{0};
+        float tiltX{0};
+        float tiltZ{0};
         bool isStatic{false}; // Attract oder body's but it doesn't move itself
         bool doseOrbit{false};
     };

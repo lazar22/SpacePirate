@@ -4,6 +4,8 @@
     "radius": 250,
     "surface_gravity": 9.81,
     "spin_speed": 10.0,
+    "tilt_x": 0.0,
+    "tilt_z": 23.4,
     "is_static": true,
     "dose_orbit": true
   },
