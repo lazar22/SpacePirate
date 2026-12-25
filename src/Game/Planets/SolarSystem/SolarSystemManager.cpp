@@ -10,7 +10,9 @@
 
 namespace Game::SpacePirate {
     void SolarSystemManager::Update(const float deltaTime) {
-        (void) deltaTime;
+        for (auto &planet: m_bodies) {
+            planet.first->Update(deltaTime, {0, 0, 0});
+        }
     }
 
     void SolarSystemManager::Draw(void) {

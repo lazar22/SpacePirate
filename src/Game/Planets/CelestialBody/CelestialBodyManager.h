@@ -29,9 +29,13 @@ namespace Game::SpacePirate {
         bool Load(const nlohmann::json &path);
 
     private:
+        void RotateAroundItself(float deltaTime);
+
+    private:
         BodyStats m_stats;
 
         Vector3 m_position{};
+        Vector3 m_rotation{};
         Vector3 m_velocity{};
 
         GameEngine::SpacePirate::ModelLoader m_model{};

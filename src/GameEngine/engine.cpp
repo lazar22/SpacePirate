@@ -85,6 +85,7 @@ namespace GameEngine::SpacePirate {
 
     void Engine::Draw() {
         player->Update(GetFrameTime());
+        MilkyWay.Update(GetFrameTime());
 
         BeginMode3D(player->GetCamera());
 

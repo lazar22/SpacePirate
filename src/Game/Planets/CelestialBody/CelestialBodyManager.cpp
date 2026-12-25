@@ -5,11 +5,15 @@
 #include "CelestialBodyManager.h"
 
 #include <nlohmann/json.hpp>
+#include <cmath>
+
+#include "raymath.h"
 
 namespace Game::SpacePirate {
-    void CelestialBodyManager::Update(float deltaTime, Vector3 acceleration) {
-        (void) deltaTime;
+    void CelestialBodyManager::Update(const float deltaTime, Vector3 acceleration) {
         (void) acceleration;
+
+        RotateAroundItself(deltaTime);
     }
 
     void CelestialBodyManager::Draw(const Vector3 pos) {
@@ -33,5 +37,10 @@ namespace Game::SpacePirate {
         m_model.Load3DModel(path["model_path"], m_stats.radius * 2.0f);
 
         return true;
+    }
+
+    void CelestialBodyManager::RotateAroundItself(const float deltaTime) {
+        m_rotation.y = std::fmod(m_rotation.y + m_stats.spinSpeed * DEG2RAD * deltaTime, 2.0f * PI);
+        m_model.SetTransform(MatrixRotateY(m_rotation.y));
     }
 }
