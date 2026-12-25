@@ -5,6 +5,8 @@
 
 #include <iostream>
 
+#include "raymath.h"
+
 namespace GameEngine::SpacePirate {
     Engine::Engine(const Resolution res, const char *title) {
         InitWindow(res.width, res.height, title);
@@ -21,7 +23,6 @@ namespace GameEngine::SpacePirate {
 
     Engine::~Engine() {
         if (player) {
-            player->Unload();
             delete player;
         }
 
@@ -66,6 +67,7 @@ namespace GameEngine::SpacePirate {
         }
 
         player = new Game::SpacePirate::PlayerController({0, 1, 0}, *shipOpt, defaultKeyBindings);
+        EarthModel.Load3DModel("models/Planets/Earth/scene.gltf", 500.0f); // test
         return false;
     }
 
@@ -78,6 +80,8 @@ namespace GameEngine::SpacePirate {
         BeginMode3D(player->GetCamera());
 
         player->Draw();
+
+        DrawModel(EarthModel.GetModel(), {400, 0, 400}, EarthModel.GetScale(), WHITE);
 
 #if (DEBUG)
         DrawCircle3D({0.0f, 0.0f, 0.0f}, 3.0f, {1.0f, 0.0f, 0.0f}, 90.0f, YELLOW);

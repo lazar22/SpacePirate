@@ -10,6 +10,7 @@
 #include <nlohmann/json.hpp>
 
 #include "CameraController/CameraController.h"
+#include "GameEngine/ModelLoader/ModelLoader.h"
 
 namespace Game::SpacePirate {
     struct BarStat {
@@ -30,8 +31,6 @@ namespace Game::SpacePirate {
         PlayerController(Vector3 startPos, const nlohmann::json &ship,
                          GameEngine::SpacePirate::KeyBindings keyBindings);
 
-        ~PlayerController() { Unload(); };
-
         void Update(float deltaTime);
 
         void Draw(void) const;
@@ -40,16 +39,12 @@ namespace Game::SpacePirate {
 
         [[nodiscard]] Camera3D GetCamera(void) const { return m_camera; }
 
-        void Unload(void);
-
         Vector3 GetCamOffset(void) const { return m_camOffset; }
 
     private:
         void loadStats(const nlohmann::json &stats);
 
         void loadBars(const nlohmann::json &barsJson, const std::string_view key, BarStat &out);
-
-        void loadModel(const std::string &modelPath);
 
     private:
         Vector3 m_camOffset = {0.0f, 2.8f, -6.9f};
@@ -59,12 +54,9 @@ namespace Game::SpacePirate {
         CameraController *m_playerCam;
         Camera3D m_camera;
 
-        Mesh m_playerMesh;
-        Model m_playerModel;
-        bool hasModel{false};
+        GameEngine::SpacePirate::ModelLoader m_playerModel;
 
         float m_modelSize = 2.0f;
-        float m_modelScale = 1.0f;
         float m_modelRotationAngle = 0.0f;
 
         MovementController *m_movementController{nullptr};

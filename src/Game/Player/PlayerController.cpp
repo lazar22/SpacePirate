@@ -28,18 +28,18 @@ namespace Game::SpacePirate {
         m_movementController->boost(m_boostBar.current, m_boostBar.max, deltaTime);
 
         const Matrix look = MatrixMultiply(MatrixRotateX(m_rotation.x), MatrixRotateY(m_rotation.y));
-        m_playerModel.transform = MatrixMultiply(MatrixRotateZ(m_rotation.z), look);
+        m_playerModel.SetTransform(MatrixMultiply(MatrixRotateZ(m_rotation.z), look));
 
         m_camera = m_playerCam->GetCamera(m_movementController->getSpeed(), m_currentPos, look, deltaTime);
     }
 
     void PlayerController::Draw(void) const {
-        if (!hasModel) {
+        if (!m_playerModel.IsLoaded()) {
             std::cerr << "No model loaded" << std::endl;
             return;
         }
 
-        DrawModel(m_playerModel, m_currentPos, m_modelScale, WHITE);
+        DrawModel(m_playerModel.GetModel(), m_currentPos, m_playerModel.GetScale(), WHITE);
     }
 
     void PlayerController::DrawUI() const {
@@ -51,14 +51,6 @@ namespace Game::SpacePirate {
         DrawRectangleV({baseX + (barWidth + offset) * 2, 50}, {barWidth, m_boostBar.current}, BLUE);
         DrawRectangleV({baseX + (barWidth + offset) * 3, 50}, {barWidth, m_plasmaBar.current}, RED);
         DrawRectangleV({baseX + (barWidth + offset) * 4, 50}, {barWidth, m_shieldBar.current}, PURPLE);
-    }
-
-    void PlayerController::Unload() {
-        if (hasModel) {
-            UnloadModel(m_playerModel);
-            m_playerModel = {};
-            hasModel = false;
-        }
     }
 
     void PlayerController::loadStats(const nlohmann::json &stats) {
@@ -97,7 +89,7 @@ namespace Game::SpacePirate {
         }
 
         m_modelSize = stats.value("model_size", 2.0f);
-        loadModel(stats["player_model_path"]);
+        m_playerModel.Load3DModel(stats["player_model_path"], m_modelSize);
     }
 
     void PlayerController::loadBars(const nlohmann::json &barsJson, const std::string_view key, BarStat &out) {
@@ -109,30 +101,5 @@ namespace Game::SpacePirate {
         const auto &entry = barsJson[key];
         out.max = entry.value("max", out.max);
         out.current = entry.value("current", out.current);
-    }
-
-    void PlayerController::loadModel(const std::string &modelPath) {
-        if (hasModel) {
-            UnloadModel(m_playerModel);
-            m_playerModel = {};
-            hasModel = false;
-        }
-
-        if (!modelPath.empty()) {
-            m_playerModel = LoadModel(modelPath.c_str());
-            hasModel = (m_playerModel.meshCount > 0);
-        }
-
-        if (!hasModel) {
-            std::cerr << "Failed to load model from: " << modelPath << std::endl;
-            Mesh fallbackMesh = GenMeshSphere(1.0f, 16, 16);
-            m_playerModel = LoadModelFromMesh(fallbackMesh);
-            hasModel = true;
-        }
-
-        const BoundingBox box = GetModelBoundingBox(m_playerModel);
-        const Vector3 size = Vector3Subtract(box.max, box.min);
-        const float largest = std::max({size.x, size.y, size.z});
-        m_modelScale = largest > 0.0f ? m_modelSize / largest : 1.0f;
     }
 }

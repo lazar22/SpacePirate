@@ -9,6 +9,7 @@
 #include "JSONReader/JsonReader.h"
 
 #include "Game/Player/PlayerController.h"
+#include "ModelLoader/ModelLoader.h"
 
 namespace GameEngine::SpacePirate {
     struct Resolution {
@@ -51,6 +52,8 @@ namespace GameEngine::SpacePirate {
     private:
         const KeyBindings defaultKeyBindings;
         Game::SpacePirate::PlayerController *player{nullptr};
+
+        ModelLoader EarthModel;
 
         bool showFPS{true};
     };
