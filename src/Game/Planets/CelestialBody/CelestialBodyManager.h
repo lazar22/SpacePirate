@@ -28,6 +28,14 @@ namespace Game::SpacePirate {
 
         bool Load(const nlohmann::json &path);
 
+        void SetPosition(const Vector3 position) { m_position = position; }
+
+        Vector3 GetPosition() const { return m_position; }
+
+        void SetOrbit(const CelestialBodyManager *parent, float radius, float ecc, float period, float startDeg);
+
+        void UpdateOrbit(float deltaTime);
+
     private:
         void RotateAroundItself(float deltaTime);
 
@@ -37,6 +45,12 @@ namespace Game::SpacePirate {
         Vector3 m_position{};
         Vector3 m_rotation{};
         Vector3 m_velocity{};
+
+        const CelestialBodyManager *m_parent{nullptr};
+        float m_orbitRadius{0.0f};
+        float m_orbitEcc{0.0f};
+        float m_orbitPeriod{0.0f};
+        float m_orbitMeanAnomaly{0.0f};
 
         GameEngine::SpacePirate::ModelLoader m_model{};
     };

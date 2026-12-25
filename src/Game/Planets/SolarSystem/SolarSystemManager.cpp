@@ -11,14 +11,14 @@
 namespace Game::SpacePirate {
     void SolarSystemManager::Update(const float deltaTime) {
         for (auto &planet: m_bodies) {
-            planet.first->Update(deltaTime, {0, 0, 0});
+            planet->UpdateOrbit(deltaTime);
+            planet->Update(deltaTime, {0, 0, 0});
         }
     }
 
     void SolarSystemManager::Draw(void) {
         for (auto &planet: m_bodies) {
-            const Vector3 pos = {planet.second.x, planet.second.y, planet.second.z};
-            planet.first->Draw(pos);
+            planet->Draw(planet->GetPosition());
         }
     }
 
@@ -27,30 +27,30 @@ namespace Game::SpacePirate {
     }
 
     bool SolarSystemManager::Load(const nlohmann::json &path) {
-        if (path.contains("planets_positions") && path["planets_positions"].is_array()) {
-            for (const auto &planet: path["planets_positions"]) {
-                std::string planetIdSolar = planet["id"];
-                std::string planetPath = planet["planet"];
-                const auto planetSpec =
-                        GameEngine::SpacePirate::LoadJsonFile(planetPath.c_str());
+        constexpr float earthYear = 3600.0f, earthOrbit = 40000.0f;
+        std::unordered_map<std::string, CelestialBodyManager *> byId;
 
-                if (planetSpec) {
-                    std::string planetId = planetSpec.value()["id"];
-                    if (planetIdSolar == planetId) {
-                        auto body = std::make_unique<CelestialBodyManager>();
-                        body->Load(planetSpec.value());
+        for (const auto &entry: path.at("planets_positions")) {
+            const std::string file = entry.at("planet");
+            const auto spec = GameEngine::SpacePirate::LoadJsonFile(file.c_str());
+            if (!spec) return false;
 
-                        Coordinates tempCor;
-                        tempCor.x = planet["position"]["x"];
-                        tempCor.y = planet["position"]["y"];
-                        tempCor.z = planet["position"]["z"];
+            auto body = std::make_unique<CelestialBodyManager>();
+            body->Load(*spec);
 
-                        m_bodies.emplace_back(std::move(body), tempCor);
-                    }
-                } else {
-                    std::cerr << "Failed to load planet: " << planetPath << std::endl;
-                }
+            if (entry.contains("orbit")) {
+                const auto &o = entry["orbit"];
+                const float r = o.at("radius");
+                const float period = o.value("period", earthYear * std::pow(r / earthOrbit, 1.5f));
+                body->SetOrbit(byId.at(o.at("parent")), r, o.value("eccentricity", 0.0f),
+                               period, o.value("start_angle", 0.0f));
+            } else {
+                const auto &p = entry.at("position");
+                body->SetPosition({p.at("x"), p.at("y"), p.at("z")});
             }
+
+            byId[entry.at("id")] = body.get();
+            m_bodies.push_back(std::move(body));
         }
 
         return true;

@@ -10,11 +10,16 @@
 #include "raymath.h"
 
 namespace Game::SpacePirate {
-    CameraController::CameraController(const Vector3 startPlayerPos) {
-        m_camera.position = Vector3Add(startPlayerPos, m_camOffset);
+    static float Smooth(const float rate, const float dt) {
+        return 1.0f - std::exp(-rate * dt);
+    }
+
+    CameraController::CameraController(const Vector3 startPlayerPos, const float shipBaseSpeed) :m_baseSpeed(
+        std::max(shipBaseSpeed, 1.0f)) {
+        m_camera.position = Vector3Add(startPlayerPos, CAM_OFFSET);
         m_camera.target = startPlayerPos;
         m_camera.up = {0.0f, 1.0f, 0.0f};
-        m_camera.fovy = m_FOV;
+        m_camera.fovy = BASE_FOV;
         m_camera.projection = CAMERA_PERSPECTIVE;
     }
 
@@ -22,17 +27,19 @@ namespace Game::SpacePirate {
                                            const Vector3 playerPos,
                                            const Matrix &shipRotation,
                                            const float deltaTime) {
-        const Vector3 backDir = Vector3Normalize(m_camOffset);
-        const Vector3 dynamicalOffset = Vector3Add(m_camOffset, Vector3Scale(backDir, currentSpeed * m_speedLagFactor));
+        const float ratio = currentSpeed / m_baseSpeed;
+        m_fast = Lerp(m_fast, ratio, Smooth(FAST_RESPONSE, deltaTime));
+        m_slow = Lerp(m_slow, ratio, Smooth(SLOW_RESPONSE, deltaTime));
 
-        const Vector3 rotatedOffset = Vector3Transform(dynamicalOffset, shipRotation);
-        const Vector3 desiredPos = Vector3Add(playerPos, rotatedOffset);
+        const float pullBack = m_slow * PULL_AT_BASE_SPEED + (m_fast - m_slow) * SURGE_DISTANCE;
+        const Vector3 offset = Vector3Add(CAM_OFFSET,
+                                          Vector3Scale(Vector3Normalize(CAM_OFFSET), pullBack));
 
-        const float alpha = 1.0f - std::exp(-m_baseCatchUpRate * deltaTime);
-        m_camera.position = Vector3Lerp(m_camera.position, desiredPos, alpha);
+        m_currentOffset = Vector3Lerp(m_currentOffset, Vector3Transform(offset, shipRotation),
+                                      Smooth(TURN_CATCH_UP, deltaTime));
 
-        const float targetFov = std::clamp(m_FOV + (currentSpeed * m_fovSpeedFactor), m_FOV, m_FOV + 15.0f);
-        m_camera.fovy = targetFov;
+        m_camera.position = Vector3Add(playerPos, m_currentOffset);
         m_camera.target = playerPos;
+        m_camera.fovy = BASE_FOV + std::clamp(m_fast * FOV_AT_BASE_SPEED, 0.0f, MAX_EXTRA_FOV);
     }
 }

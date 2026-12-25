@@ -1,12 +1,12 @@
 {
   "id": "starter_ship",
   "speed_stats": {
-    "speed": 5.0,
+    "speed": 500.0,
     "acceleration": 20.0,
     "drag": 2.5
   },
   "boost_stats": {
-    "speed": 7.0,
+    "speed": 700.0,
     "drain": 6.0,
     "refill": 3.0
   },

@@ -6,6 +6,7 @@
 #include <iostream>
 
 #include "raymath.h"
+#include "rlgl.h"
 
 namespace GameEngine::SpacePirate {
     Engine::Engine(const Resolution res, const char *title) {
@@ -19,6 +20,8 @@ namespace GameEngine::SpacePirate {
         SetTargetFPS(60);
 
         DisableCursor();
+
+        rlSetClipPlanes(1.0, 1000000.0);
     }
 
     Engine::~Engine() {
@@ -66,7 +69,7 @@ namespace GameEngine::SpacePirate {
             exit(1);
         }
 
-        player = new Game::SpacePirate::PlayerController({13000, 1, 1500}, *shipOpt, defaultKeyBindings);
+        player = new Game::SpacePirate::PlayerController({40000, 0, -1000}, *shipOpt, defaultKeyBindings);
 
         const auto milkywayOut = LoadJsonFile("data/CelestialObjects/Galaxys/milkyway.json");
         if (!milkywayOut) {

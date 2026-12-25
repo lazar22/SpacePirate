@@ -43,4 +43,31 @@ namespace Game::SpacePirate {
         m_rotation.y = std::fmod(m_rotation.y + m_stats.spinSpeed * DEG2RAD * deltaTime, 2.0f * PI);
         m_model.SetTransform(MatrixRotateY(m_rotation.y));
     }
+
+    void CelestialBodyManager::SetOrbit(const CelestialBodyManager *parent,
+                                        const float radius, const float ecc,
+                                        const float period, const float startDeg) {
+        m_parent = parent;
+        m_orbitRadius = radius;
+        m_orbitEcc = ecc;
+        m_orbitPeriod = period;
+        m_orbitMeanAnomaly = startDeg * DEG2RAD;
+    }
+
+    void CelestialBodyManager::UpdateOrbit(float deltaTime) {
+        if (!m_parent) return;
+
+        m_orbitMeanAnomaly = std::fmod(m_orbitMeanAnomaly + 2.0f * PI / m_orbitPeriod * deltaTime, 2.0f * PI);
+
+        float E = m_orbitMeanAnomaly;
+        for (int i = 0; i < 5; ++i) {
+            E -= (E - m_orbitEcc * std::sin(E) - m_orbitMeanAnomaly) / (1.0f - m_orbitEcc * std::cos(E));
+        }
+
+        const Vector3 c = m_parent->GetPosition();
+        m_position = {
+            c.x + m_orbitRadius * (std::cos(E) - m_orbitEcc), c.y,
+            c.z - m_orbitRadius * std::sqrt(1.0f - m_orbitEcc * m_orbitEcc) * std::sin(E)
+        };
+    }
 }

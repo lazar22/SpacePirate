@@ -3,93 +3,101 @@
   "planets_positions": [
     {
       "id": "sun",
+      "planet": "data/CelestialObjects/Planets/sun.json",
       "position": {
-        "x": 1000,
+        "x": 0,
         "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/sun.json"
+        "z": 0
+      }
     },
     {
       "id": "mercury",
-      "position": {
-        "x": 8500,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/mercury.json"
+      "planet": "data/CelestialObjects/Planets/mercury.json",
+      "orbit": {
+        "parent": "sun",
+        "radius": 25000,
+        "eccentricity": 0.206,
+        "start_angle": 40
+      }
     },
     {
       "id": "venus",
-      "position": {
-        "x": 11200,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/venus.json"
+      "planet": "data/CelestialObjects/Planets/venus.json",
+      "orbit": {
+        "parent": "sun",
+        "radius": 34000,
+        "eccentricity": 0.007,
+        "start_angle": 160
+      }
     },
     {
       "id": "earth",
-      "position": {
-        "x": 13000,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/earth.json"
+      "planet": "data/CelestialObjects/Planets/earth.json",
+      "orbit": {
+        "parent": "sun",
+        "radius": 40000,
+        "eccentricity": 0.017
+      }
     },
     {
       "id": "moon",
-      "position": {
-        "x": 14000,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/moon.json"
+      "planet": "data/CelestialObjects/Planets/moon.json",
+      "orbit": {
+        "parent": "earth",
+        "radius": 1500,
+        "eccentricity": 0.055,
+        "period": 600
+      }
     },
     {
       "id": "mars",
-      "position": {
-        "x": 15800,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/mars.json"
+      "planet": "data/CelestialObjects/Planets/mars.json",
+      "orbit": {
+        "parent": "sun",
+        "radius": 49000,
+        "eccentricity": 0.093,
+        "start_angle": 250
+      }
     },
     {
       "id": "jupiter",
-      "position": {
-        "x": 28400,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/jupiter.json"
+      "planet": "data/CelestialObjects/Planets/jupiter.json",
+      "orbit": {
+        "parent": "sun",
+        "radius": 91000,
+        "eccentricity": 0.049,
+        "start_angle": 100
+      }
     },
     {
       "id": "saturn",
-      "position": {
-        "x": 38100,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/saturn.json"
+      "planet": "data/CelestialObjects/Planets/saturn.json",
+      "orbit": {
+        "parent": "sun",
+        "radius": 124000,
+        "eccentricity": 0.057,
+        "start_angle": 300
+      }
     },
     {
       "id": "uranus",
-      "position": {
-        "x": 53600,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/uranus.json"
+      "planet": "data/CelestialObjects/Planets/uranus.json",
+      "orbit": {
+        "parent": "sun",
+        "radius": 175000,
+        "eccentricity": 0.046,
+        "start_angle": 200
+      }
     },
     {
       "id": "neptune",
-      "position": {
-        "x": 66800,
-        "y": 0,
-        "z": 1000
-      },
-      "planet": "data/CelestialObjects/Planets/neptune.json"
+      "planet": "data/CelestialObjects/Planets/neptune.json",
+      "orbit": {
+        "parent": "sun",
+        "radius": 219000,
+        "eccentricity": 0.01,
+        "start_angle": 20
+      }
     }
   ]
 }

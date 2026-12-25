@@ -19,7 +19,7 @@ namespace Game::SpacePirate {
         m_movementController = new MovementController(m_movementStats, m_rotationStats, keyBindings);
         m_currentPos = startPos;
 
-        m_playerCam = new CameraController(m_currentPos);
+        m_playerCam = new CameraController(m_currentPos, m_movementStats.speed);
     }
 
     void PlayerController::Update(const float deltaTime) {

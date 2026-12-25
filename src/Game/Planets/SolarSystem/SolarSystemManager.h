@@ -31,7 +31,7 @@ namespace Game::SpacePirate {
         bool Load(const nlohmann::json &path);
 
     private:
-        std::vector<std::pair<std::unique_ptr<CelestialBodyManager>, Coordinates> > m_bodies;
+        std::vector<std::unique_ptr<CelestialBodyManager> > m_bodies;
     };
 }
 
