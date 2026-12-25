@@ -1,0 +1,11 @@
+{
+  "id": "earth",
+  "specification": {
+    "radius": 250,
+    "surface_gravity": 9.81,
+    "spin_speed": 10.0,
+    "is_static": true,
+    "dose_orbit": true
+  },
+  "model_path": "models/Planets/Earth/earth.glb"
+}

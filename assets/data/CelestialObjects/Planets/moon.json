@@ -1,0 +1,11 @@
+{
+  "id": "moon",
+  "specification": {
+    "radius": 130,
+    "surface_gravity": 1.62,
+    "spin_speed": 0.365,
+    "is_static": true,
+    "dose_orbit": true
+  },
+  "model_path": "models/Planets/Moon/scene.gltf"
+}

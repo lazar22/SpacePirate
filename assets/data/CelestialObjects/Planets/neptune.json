@@ -1,0 +1,11 @@
+{
+  "id": "neptune",
+  "specification": {
+    "radius": 490,
+    "surface_gravity": 11.15,
+    "spin_speed": 14.857,
+    "is_static": true,
+    "dose_orbit": true
+  },
+  "model_path": "models/Planets/Neptune/scene.gltf"
+}

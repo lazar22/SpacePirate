@@ -1,0 +1,11 @@
+{
+  "id": "sun",
+  "specification": {
+    "radius": 2600,
+    "surface_gravity": 274,
+    "spin_speed": 0.398,
+    "is_static": true,
+    "dose_orbit": false
+  },
+  "model_path": "models/Planets/Sun/scene.gltf"
+}

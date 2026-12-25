@@ -1,0 +1,11 @@
+{
+  "id": "venus",
+  "specification": {
+    "radius": 245,
+    "surface_gravity": 8.87,
+    "spin_speed": -0.041,
+    "is_static": true,
+    "dose_orbit": true
+  },
+  "model_path": "models/Planets/Venus/scene.gltf"
+}

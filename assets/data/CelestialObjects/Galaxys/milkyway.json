@@ -1,0 +1,95 @@
+{
+  "id": "milkyway",
+  "planets_positions": [
+    {
+      "id": "sun",
+      "position": {
+        "x": 1000,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/sun.json"
+    },
+    {
+      "id": "mercury",
+      "position": {
+        "x": 8500,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/mercury.json"
+    },
+    {
+      "id": "venus",
+      "position": {
+        "x": 11200,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/venus.json"
+    },
+    {
+      "id": "earth",
+      "position": {
+        "x": 13000,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/earth.json"
+    },
+    {
+      "id": "moon",
+      "position": {
+        "x": 14000,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/moon.json"
+    },
+    {
+      "id": "mars",
+      "position": {
+        "x": 15800,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/mars.json"
+    },
+    {
+      "id": "jupiter",
+      "position": {
+        "x": 28400,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/jupiter.json"
+    },
+    {
+      "id": "saturn",
+      "position": {
+        "x": 38100,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/saturn.json"
+    },
+    {
+      "id": "uranus",
+      "position": {
+        "x": 53600,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/uranus.json"
+    },
+    {
+      "id": "neptune",
+      "position": {
+        "x": 66800,
+        "y": 0,
+        "z": 1000
+      },
+      "planet": "data/CelestialObjects/Planets/neptune.json"
+    }
+  ]
+}

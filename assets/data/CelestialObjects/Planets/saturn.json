@@ -1,0 +1,11 @@
+{
+  "id": "saturn",
+  "specification": {
+    "radius": 770,
+    "surface_gravity": 10.44,
+    "spin_speed": 22.461,
+    "is_static": true,
+    "dose_orbit": true
+  },
+  "model_path": "models/Planets/Saturn/saturn.glb"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "jupiter",
+  "specification": {
+    "radius": 840,
+    "surface_gravity": 24.79,
+    "spin_speed": 24.115,
+    "is_static": true,
+    "dose_orbit": true
+  },
+  "model_path": "models/Planets/Jupiter/jupiter.glb"
+}
