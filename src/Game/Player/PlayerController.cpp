@@ -51,6 +51,9 @@ namespace Game::SpacePirate {
         DrawRectangleV({baseX + (barWidth + offset) * 2, 50}, {barWidth, m_boostBar.current}, BLUE);
         DrawRectangleV({baseX + (barWidth + offset) * 3, 50}, {barWidth, m_plasmaBar.current}, RED);
         DrawRectangleV({baseX + (barWidth + offset) * 4, 50}, {barWidth, m_shieldBar.current}, PURPLE);
+
+        const std::string speedText = "Speed: " + std::to_string(m_movementController->getSpeed());
+        DrawText(speedText.c_str(), 500, 10, 24, WHITE);
     }
 
     void PlayerController::loadStats(const nlohmann::json &stats) {
@@ -102,4 +105,44 @@ namespace Game::SpacePirate {
         out.max = entry.value("max", out.max);
         out.current = entry.value("current", out.current);
     }
+
+#if defined(_DEBUG) || !defined(NDEBUG)
+    void PlayerController::Teleport(SolarSystemManager &solar_system) {
+        if (IsKeyPressed(KEY_ONE)) {
+            solar_system.GetCoordinates("sun", m_currentPos);
+        }
+
+        if (IsKeyPressed(KEY_TWO)) {
+            solar_system.GetCoordinates("mercury", m_currentPos);
+        }
+
+        if (IsKeyPressed(KEY_THREE)) {
+            solar_system.GetCoordinates("venus", m_currentPos);
+        }
+
+        if (IsKeyPressed(KEY_FOUR)) {
+            solar_system.GetCoordinates("earth", m_currentPos);
+        }
+
+        if (IsKeyPressed(KEY_FIVE)) {
+            solar_system.GetCoordinates("mars", m_currentPos);
+        }
+
+        if (IsKeyPressed(KEY_SIX)) {
+            solar_system.GetCoordinates("jupiter", m_currentPos);
+        }
+
+        if (IsKeyPressed(KEY_SEVEN)) {
+            solar_system.GetCoordinates("saturn", m_currentPos);
+        }
+
+        if (IsKeyPressed(KEY_EIGHT)) {
+            solar_system.GetCoordinates("uranus", m_currentPos);
+        }
+
+        if (IsKeyPressed(KEY_NINE)) {
+            solar_system.GetCoordinates("neptune", m_currentPos);
+        }
+    }
+#endif
 }

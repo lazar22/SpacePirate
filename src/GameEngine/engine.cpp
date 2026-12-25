@@ -50,6 +50,12 @@ namespace GameEngine::SpacePirate {
                 }
             }
 
+#if defined(_DEBUG) || !defined(NDEBUG)
+            if (player != nullptr) {
+                player->Teleport(MilkyWay);
+            }
+#endif
+
             EndDrawing();
         }
     }

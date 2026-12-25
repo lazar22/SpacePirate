@@ -12,6 +12,10 @@
 #include "CameraController/CameraController.h"
 #include "GameEngine/ModelLoader/ModelLoader.h"
 
+#if defined(_DEBUG) || !defined(NDEBUG)
+#include "Game/Planets/SolarSystem/SolarSystemManager.h"
+#endif
+
 namespace Game::SpacePirate {
     struct BarStat {
         float max{100.0f};
@@ -40,6 +44,10 @@ namespace Game::SpacePirate {
         [[nodiscard]] Camera3D GetCamera(void) const { return m_camera; }
 
         Vector3 GetCamOffset(void) const { return m_camOffset; }
+
+#if defined(_DEBUG) || !defined(NDEBUG)
+        void Teleport(SolarSystemManager &solar_system);
+#endif
 
     private:
         void loadStats(const nlohmann::json &stats);

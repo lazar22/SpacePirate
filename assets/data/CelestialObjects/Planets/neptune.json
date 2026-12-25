@@ -5,7 +5,7 @@
     "surface_gravity": 11.15,
     "spin_speed": 14.857,
     "tilt_x": 0.0,
-    "tilt_z": 28.3,
+    "tilt_z": -28.3,
     "is_static": true,
     "dose_orbit": true
   },

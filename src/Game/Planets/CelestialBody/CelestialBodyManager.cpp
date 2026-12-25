@@ -18,6 +18,13 @@ namespace Game::SpacePirate {
 
     void CelestialBodyManager::Draw(const Vector3 pos) {
         DrawModel(m_model.GetModel(), pos, m_model.GetScale(), WHITE);
+
+#if defined(_DEBUG) || !defined(NDEBUG)
+        const float halfLength = std::max(m_stats.radius * 3.0f, 50.0f);
+        const Vector3 startPos = Vector3Add(pos, Vector3Scale(m_spinAxis, -halfLength));
+        const Vector3 endPos = Vector3Add(pos, Vector3Scale(m_spinAxis, halfLength));
+        DrawLine3D(startPos, endPos, RED);
+#endif
     }
 
     float CelestialBodyManager::Mu() const {
@@ -25,6 +32,10 @@ namespace Game::SpacePirate {
     }
 
     bool CelestialBodyManager::Load(const nlohmann::json &path) {
+#if defined(_DEBUG) || !defined(NDEBUG)
+        m_statsID = path["id"];
+#endif
+
         if (path.contains("specification") && path["specification"].is_object()) {
             m_stats.radius = path["specification"]["radius"];
             m_stats.surfaceGravity = path["specification"]["surface_gravity"];
@@ -47,9 +58,8 @@ namespace Game::SpacePirate {
         const Matrix tilt = MatrixMultiply(MatrixRotateX(m_stats.tiltX * DEG2RAD),
                                            MatrixRotateZ(m_stats.tiltZ * DEG2RAD));
 
-        const Vector3 axis = Vector3Transform({0.0f, 1.0f, 0.0f}, tilt);
-
-        m_model.SetTransform(MatrixRotate(axis, m_rotation.y));
+        m_spinAxis = Vector3Transform({0.0f, 1.0f, 0.0f}, tilt);
+        m_model.SetTransform(MatrixRotate(m_spinAxis, m_rotation.y));
     }
 
     void CelestialBodyManager::SetOrbit(const CelestialBodyManager *parent,

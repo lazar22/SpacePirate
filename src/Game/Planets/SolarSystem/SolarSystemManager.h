@@ -30,6 +30,10 @@ namespace Game::SpacePirate {
 
         bool Load(const nlohmann::json &path);
 
+#if defined(_DEBUG) || !defined(NDEBUG)
+        void GetCoordinates(const std::string &planetID, Vector3 &out) const;
+#endif
+
     private:
         std::vector<std::unique_ptr<CelestialBodyManager> > m_bodies;
     };

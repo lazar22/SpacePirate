@@ -38,6 +38,10 @@ namespace Game::SpacePirate {
 
         void UpdateOrbit(float deltaTime);
 
+#if defined(_DEBUG) || !defined(NDEBUG)
+        std::string GetID(void) const { return m_statsID; }
+#endif
+
     private:
         void RotateAroundItself(float deltaTime);
 
@@ -48,6 +52,8 @@ namespace Game::SpacePirate {
         Vector3 m_rotation{};
         Vector3 m_velocity{};
 
+        Vector3 m_spinAxis{};
+
         const CelestialBodyManager *m_parent{nullptr};
         float m_orbitRadius{0.0f};
         float m_orbitEcc{0.0f};
@@ -55,6 +61,10 @@ namespace Game::SpacePirate {
         float m_orbitMeanAnomaly{0.0f};
 
         GameEngine::SpacePirate::ModelLoader m_model{};
+
+#if defined(_DEBUG) || !defined(NDEBUG)
+        std::string m_statsID{};
+#endif
     };
 }
 

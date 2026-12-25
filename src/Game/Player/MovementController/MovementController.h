@@ -38,7 +38,7 @@ namespace Game::SpacePirate {
 
         bool rotate(float deltaTime, Vector3 &rotation);
 
-        float getSpeed() const { return m_speed; }
+        float getSpeed(void) const { return m_speed; }
 
     private:
         Vector3 m_velocity{0.0f, 0.0f, 0.0f};
