@@ -6,6 +6,7 @@
 #define SPACEPIRATE_ENGINE_H
 
 #include "KeyBindings.h"
+#include "Game/Planets/SolarSystem/SolarSystemManager.h"
 #include "JSONReader/JsonReader.h"
 
 #include "Game/Player/PlayerController.h"
@@ -53,7 +54,7 @@ namespace GameEngine::SpacePirate {
         const KeyBindings defaultKeyBindings;
         Game::SpacePirate::PlayerController *player{nullptr};
 
-        ModelLoader EarthModel;
+        Game::SpacePirate::SolarSystemManager MilkyWay{};
 
         bool showFPS{true};
     };

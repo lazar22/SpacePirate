@@ -34,7 +34,11 @@ add_executable(SpacePirate ${SPACEPIRATE_SOURCES}
         src/GameEngine/ChunkRendering/WorldManager.cpp
         src/GameEngine/ChunkRendering/WorldManager.h
         src/GameEngine/ModelLoader/ModelLoader.cpp
-        src/GameEngine/ModelLoader/ModelLoader.h)
+        src/GameEngine/ModelLoader/ModelLoader.h
+        src/Game/Planets/CelestialBody/CelestialBodyManager.cpp
+        src/Game/Planets/CelestialBody/CelestialBodyManager.h
+        src/Game/Planets/SolarSystem/SolarSystemManager.cpp
+        src/Game/Planets/SolarSystem/SolarSystemManager.h)
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"

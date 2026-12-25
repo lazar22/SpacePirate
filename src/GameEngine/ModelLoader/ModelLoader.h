@@ -11,6 +11,13 @@
 namespace GameEngine::SpacePirate {
     class ModelLoader {
     public:
+        ModelLoader() = default;
+
+        ModelLoader(const ModelLoader &) = delete;
+
+        ModelLoader &operator=(const ModelLoader &) = delete;
+
+    public:
         ~ModelLoader() { Unload3DModel(); };
 
         void Load3DModel(const std::string &modelPath, float modelSize);

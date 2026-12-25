@@ -23,8 +23,7 @@ Hugo.Benard (https://sketchfab.com/Hugo.Benard) licensed under CC-BY-4.0 (http:/
 
 <h6> Planets </h6>
 <ol>
-<li>Earth: If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
-This work is based on "Earth" (https://sketchfab.com/3d-models/earth-3874805f5acc48b8a46d57495de53358) by tamminen (https://sketchfab.com/tamminen) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</li>
+<li>Earth: This work is based on "Earth" (https://sketchfab.com/3d-models/earth-5f9c35be31a047928eace8b415a8ee3a) by AirStudios (https://sketchfab.com/sebbe613) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</li>
 </ol>
 
 

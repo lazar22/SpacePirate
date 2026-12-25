@@ -9,9 +9,17 @@
 
 #include <memory>
 #include <vector>
+#include <nlohmann/json.hpp>
+
 #include "raylib.h"
 
 namespace Game::SpacePirate {
+    struct Coordinates {
+        float x{0};
+        float y{0};
+        float z{0};
+    };
+
     class SolarSystemManager {
     public:
         void Update(float deltaTime);
@@ -20,8 +28,10 @@ namespace Game::SpacePirate {
 
         Vector3 GravityAt(Vector3 point, const CelestialBodyManager *ignore = nullptr) const;
 
+        bool Load(const nlohmann::json &path);
+
     private:
-        std::vector<std::unique_ptr<CelestialBodyManager> > m_bodies;
+        std::vector<std::pair<std::unique_ptr<CelestialBodyManager>, Coordinates> > m_bodies;
     };
 }
 

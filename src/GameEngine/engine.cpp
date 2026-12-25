@@ -66,8 +66,17 @@ namespace GameEngine::SpacePirate {
             exit(1);
         }
 
-        player = new Game::SpacePirate::PlayerController({0, 1, 0}, *shipOpt, defaultKeyBindings);
-        EarthModel.Load3DModel("models/Planets/Earth/scene.gltf", 500.0f); // test
+        player = new Game::SpacePirate::PlayerController({13000, 1, 1500}, *shipOpt, defaultKeyBindings);
+
+        const auto milkywayOut = LoadJsonFile("data/CelestialObjects/Galaxys/milkyway.json");
+        if (!milkywayOut) {
+            std::cerr << "Failed to load milkyway.json" << std::endl;
+            CloseWindow();
+            exit(1);
+        }
+
+        MilkyWay.Load(*milkywayOut);
+
         return false;
     }
 
@@ -80,8 +89,7 @@ namespace GameEngine::SpacePirate {
         BeginMode3D(player->GetCamera());
 
         player->Draw();
-
-        DrawModel(EarthModel.GetModel(), {400, 0, 400}, EarthModel.GetScale(), WHITE);
+        MilkyWay.Draw();
 
 #if (DEBUG)
         DrawCircle3D({0.0f, 0.0f, 0.0f}, 3.0f, {1.0f, 0.0f, 0.0f}, 90.0f, YELLOW);
