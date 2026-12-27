@@ -16,6 +16,8 @@ namespace GameEngine::SpacePirate {
     std::optional<nlohmann::json> LoadJsonFile(const char *path);
 
     unsigned char *LoadFromDisk(const char *path, int *size);
+
+    char *LoadTextFromDisk(const char *path);
 }
 
 #endif //SPACEPIRATE_JSONREADER_H

@@ -32,6 +32,10 @@ namespace GameEngine::SpacePirate {
 
         [[nodiscard]] float GetScale() const { return m_modelScale; }
 
+        void SetShader(const Shader &shader) const {
+            for (int i = 0; i < m_model.materialCount; i++) m_model.materials[i].shader = shader;
+        }
+
     private:
         Model m_model{};
 

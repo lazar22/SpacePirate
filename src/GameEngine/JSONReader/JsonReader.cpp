@@ -60,4 +60,20 @@ namespace GameEngine::SpacePirate {
       PHYSFS_close(file);
       return data;
    }
+
+   char *LoadTextFromDisk(const char *path) {
+      PHYSFS_File *file = PHYSFS_openRead(path);
+      if (!file) return nullptr;
+
+      const PHYSFS_sint64 len = PHYSFS_fileLength(file);
+      char *text = len >= 0 ? static_cast<char *>(MemAlloc(static_cast<unsigned int>(len + 1))) : nullptr;
+      if (text && PHYSFS_readBytes(file, text, len) == len) {
+         text[len] = '\0';
+      } else {
+         MemFree(text);
+         text = nullptr;
+      }
+      PHYSFS_close(file);
+      return text;
+   }
 }

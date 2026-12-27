@@ -6,6 +6,8 @@
 
 #include <iostream>
 
+#include "raymath.h"
+#include "rlgl.h"
 #include "GameEngine/JSONReader/JsonReader.h"
 
 namespace Game::SpacePirate {
@@ -16,9 +18,36 @@ namespace Game::SpacePirate {
         }
     }
 
-    void SolarSystemManager::Draw(void) {
+    void SolarSystemManager::Draw(const Camera3D &cam) {
+        if (m_sun) {
+            const Vector3 sun = m_sun->GetPosition();
+            SetShaderValue(m_lit, GetShaderLocation(m_lit, "sunPos"), &sun, SHADER_UNIFORM_VEC3);
+        }
+
         for (auto &planet: m_bodies) {
             planet->Draw(planet->GetPosition());
+        }
+
+        if (m_sun) {
+            rlDrawRenderBatchActive();
+            rlDisableDepthMask();
+            BeginBlendMode(BLEND_ADDITIVE);
+
+            const Vector3 sun = m_sun->GetPosition();
+            const float r = m_sun->GetRadius();
+            const float edge = r / (m_glowSize * 0.5f);
+            const float time = (float) GetTime();
+            SetShaderValue(m_glowShader, GetShaderLocation(m_glowShader, "edge"), &edge, SHADER_UNIFORM_FLOAT);
+            SetShaderValue(m_glowShader, GetShaderLocation(m_glowShader, "time"), &time, SHADER_UNIFORM_FLOAT);
+
+            const float fade = Clamp((Vector3Distance(cam.position, sun) - r) / (4.0f * r), 0.15f, 1.0f);
+
+            BeginShaderMode(m_glowShader);
+            DrawBillboard(cam, m_glow, sun, m_glowSize, Fade(m_glowColor, fade));
+
+            EndShaderMode();
+            EndBlendMode();
+            rlEnableDepthMask();
         }
     }
 
@@ -27,6 +56,8 @@ namespace Game::SpacePirate {
     }
 
     bool SolarSystemManager::Load(const nlohmann::json &path) {
+        loadShaders(path);
+
         constexpr float earthYear = 3600.0f, earthOrbit = 40000.0f;
         std::unordered_map<std::string, CelestialBodyManager *> byId;
 
@@ -37,6 +68,12 @@ namespace Game::SpacePirate {
 
             auto body = std::make_unique<CelestialBodyManager>();
             body->Load(*spec);
+
+            if (spec->at("specification").value("emissive", false)) {
+                m_sun = body.get();
+            } else {
+                body->SetShader(m_lit);
+            }
 
             if (entry.contains("orbit")) {
                 const auto &o = entry["orbit"];
@@ -54,6 +91,34 @@ namespace Game::SpacePirate {
         }
 
         return true;
+    }
+
+    void SolarSystemManager::loadShaders(const nlohmann::json &shaders) {
+        const auto star = shaders.value("star", nlohmann::json::object());
+        const auto light = star.value("light_color", std::vector<int>{255, 255, 255});
+        const auto glow = star.value("glow_color", std::vector<int>{255, 170, 60});
+
+        m_glowSize = star.value("glow_size", 12000.0f);
+        m_glowColor = {
+            static_cast<unsigned char>(glow.at(0)),
+            static_cast<unsigned char>(glow.at(1)),
+            static_cast<unsigned char>(glow.at(2)),
+            255
+        };
+
+        m_lit = LoadShader("shaders/lit.vs", "shaders/lit.fs");
+        m_glowShader = LoadShader(nullptr, "shaders/glow.fs");
+
+        m_lit.locs[SHADER_LOC_MATRIX_MODEL] = GetShaderLocation(m_lit, "matModel");
+
+        const Vector3 lightColor{light.at(0) / 255.0f, light.at(1) / 255.0f, light.at(2) / 255.0f};
+        const float ambient = star.value("ambient", 0.08f);
+        SetShaderValue(m_lit, GetShaderLocation(m_lit, "lightColor"), &lightColor, SHADER_UNIFORM_VEC3);
+        SetShaderValue(m_lit, GetShaderLocation(m_lit, "ambient"), &ambient, SHADER_UNIFORM_FLOAT);
+
+        Image img = GenImageGradientRadial(256, 256, 0.0f, WHITE, {255, 255, 255, 0});
+        m_glow = LoadTextureFromImage(img);
+        UnloadImage(img);
     }
 
 #if defined(_DEBUG) || !defined(NDEBUG)

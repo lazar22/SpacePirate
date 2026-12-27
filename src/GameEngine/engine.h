@@ -54,7 +54,7 @@ namespace GameEngine::SpacePirate {
         const KeyBindings defaultKeyBindings;
         Game::SpacePirate::PlayerController *player{nullptr};
 
-        Game::SpacePirate::SolarSystemManager MilkyWay{};
+        Game::SpacePirate::SolarSystemManager SolarSystem{};
 
         bool showFPS{true};
     };

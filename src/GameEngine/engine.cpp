@@ -10,6 +10,8 @@
 
 namespace GameEngine::SpacePirate {
     Engine::Engine(const Resolution res, const char *title) {
+        SetConfigFlags(FLAG_MSAA_4X_HINT);
+
         InitWindow(res.width, res.height, title);
 
         if (!IsWindowReady()) {
@@ -52,7 +54,7 @@ namespace GameEngine::SpacePirate {
 
 #if defined(_DEBUG) || !defined(NDEBUG)
             if (player != nullptr) {
-                player->Teleport(MilkyWay);
+                player->Teleport(SolarSystem);
             }
 #endif
 
@@ -61,6 +63,9 @@ namespace GameEngine::SpacePirate {
     }
 
     bool Engine::loadAssets(char **argv) {
+        SetLoadFileDataCallback(LoadFromDisk);
+        SetLoadFileTextCallback(LoadTextFromDisk);
+
         if (!PHYSFS_init(argv[0]) || !PHYSFS_mount("assets.pak", nullptr, 1)) {
             std::cerr << "Failed to mount assets.pak" << std::endl;
             return true;
@@ -84,7 +89,7 @@ namespace GameEngine::SpacePirate {
             exit(1);
         }
 
-        MilkyWay.Load(*milkywayOut);
+        SolarSystem.Load(*milkywayOut);
 
         return false;
     }
@@ -94,12 +99,12 @@ namespace GameEngine::SpacePirate {
 
     void Engine::Draw() {
         player->Update(GetFrameTime());
-        MilkyWay.Update(GetFrameTime());
+        SolarSystem.Update(GetFrameTime());
 
         BeginMode3D(player->GetCamera());
 
         player->Draw();
-        MilkyWay.Draw();
+        SolarSystem.Draw(player->GetCamera());
 
 #if (DEBUG)
         DrawCircle3D({0.0f, 0.0f, 0.0f}, 3.0f, {1.0f, 0.0f, 0.0f}, 90.0f, YELLOW);

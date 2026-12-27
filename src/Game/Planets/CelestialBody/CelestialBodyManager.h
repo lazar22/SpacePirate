@@ -39,9 +39,13 @@ namespace Game::SpacePirate {
 
         void UpdateOrbit(float deltaTime);
 
+        void SetShader(const Shader &shader) const { m_model.SetShader(shader); }
+
 #if defined(_DEBUG) || !defined(NDEBUG)
         std::string GetID(void) const { return m_statsID; }
 #endif
+
+        float GetRadius() const { return m_stats.radius; }
 
     private:
         void RotateAroundItself(float deltaTime);

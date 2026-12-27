@@ -1,5 +1,19 @@
 {
   "id": "milkyway",
+  "star": {
+    "light_color": [
+      255,
+      245,
+      230
+    ],
+    "glow_color": [
+      255,
+      170,
+      60
+    ],
+    "glow_size": 12000,
+    "ambient": 0.03
+  },
   "planets_positions": [
     {
       "id": "sun",

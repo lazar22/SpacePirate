@@ -24,7 +24,7 @@ namespace Game::SpacePirate {
     public:
         void Update(float deltaTime);
 
-        void Draw(void);
+        void Draw(const Camera3D &cam);
 
         Vector3 GravityAt(Vector3 point, const CelestialBodyManager *ignore = nullptr) const;
 
@@ -35,6 +35,19 @@ namespace Game::SpacePirate {
 #endif
 
     private:
+        void loadShaders(const nlohmann::json &shaders);
+
+    private:
+        Shader m_lit{};
+        Shader m_glowShader{};
+
+        Texture2D m_glow{};
+
+        Color m_glowColor{WHITE};
+        float m_glowSize{12000.0f};
+
+        const CelestialBodyManager *m_sun{nullptr};
+
         std::vector<std::unique_ptr<CelestialBodyManager> > m_bodies;
     };
 }
