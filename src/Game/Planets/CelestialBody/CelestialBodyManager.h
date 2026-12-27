@@ -46,7 +46,7 @@ namespace Game::SpacePirate {
     private:
         void RotateAroundItself(float deltaTime);
 
-        bool FindRingCenter(const Model &model, Vector3 &result);
+        static bool FindPlanetCenter(const Model &model, Vector3 &result);
 
     private:
         BodyStats m_stats;
