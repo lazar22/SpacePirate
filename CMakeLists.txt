@@ -71,3 +71,38 @@ if (EXISTS "${ASSETS_SRC_DIR}")
 
     add_dependencies(SpacePirate PackAssets)
 endif ()
+
+if (WIN32)
+    find_program(MAKENSIS_EXECUTABLE NAMES makensis
+            PATHS
+            "C:/Program Files (x86)/NSIS"
+            "C:/Program Files/NSIS"
+    )
+    set(NSI_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/installer/SpacePirateInstaller.nsi")
+
+    if (MAKENSIS_EXECUTABLE AND EXISTS "${NSI_SCRIPT}")
+        set(INSTALLER_DEPS SpacePirate)
+        if (TARGET PackAssets)
+            list(APPEND INSTALLER_DEPS PackAssets)
+        endif ()
+
+        add_custom_target(PackageInstaller
+                COMMAND "${MAKENSIS_EXECUTABLE}"
+                "-DBUILD_DIR=$<TARGET_FILE_DIR:SpacePirate>"
+                "-DOUTFILE=${CMAKE_BINARY_DIR}/SpacePirateSetup.exe"
+                "${NSI_SCRIPT}"
+                WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+                DEPENDS ${INSTALLER_DEPS}
+                COMMENT "Building SpacePirateSetup.exe with NSIS"
+                VERBATIM
+        )
+        message(STATUS "NSIS found: ${MAKENSIS_EXECUTABLE} (PackageInstaller target enabled)")
+    else ()
+        if (NOT MAKENSIS_EXECUTABLE)
+            message(WARNING "makensis not found; PackageInstaller target was not created.")
+        endif ()
+        if (NOT EXISTS "${NSI_SCRIPT}")
+            message(WARNING "NSIS script missing at ${NSI_SCRIPT}; PackageInstaller target was not created.")
+        endif ()
+    endif ()
+endif ()

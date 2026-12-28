@@ -11,10 +11,7 @@
 
 #include "CameraController/CameraController.h"
 #include "GameEngine/ModelLoader/ModelLoader.h"
-
-#if defined(_DEBUG) || !defined(NDEBUG)
 #include "Game/Planets/SolarSystem/SolarSystemManager.h"
-#endif
 
 namespace Game::SpacePirate {
     struct BarStat {
