@@ -55,41 +55,37 @@ namespace Game::SpacePirate {
         return Vector3{0.0f, 0.0f, 0.0f};
     }
 
-    bool SolarSystemManager::Load(const nlohmann::json &path) {
+    bool SolarSystemManager::BeginLoad(const nlohmann::json &path) {
         loadShaders(path);
+        return true;
+    }
 
+    bool SolarSystemManager::LoadBody(const nlohmann::json &entry) {
         constexpr float earthYear = 3600.0f, earthOrbit = 40000.0f;
-        std::unordered_map<std::string, CelestialBodyManager *> byId;
 
-        for (const auto &entry: path.at("planets_positions")) {
-            const std::string file = entry.at("planet");
-            const auto spec = GameEngine::SpacePirate::LoadJsonFile(file.c_str());
-            if (!spec) return false;
+        const std::string file = entry.at("planet");
+        const auto spec = GameEngine::SpacePirate::LoadJsonFile(file.c_str());
+        if (!spec) return false;
 
-            auto body = std::make_unique<CelestialBodyManager>();
-            body->Load(*spec);
+        auto body = std::make_unique<CelestialBodyManager>();
+        body->Load(*spec);
 
-            if (spec->at("specification").value("emissive", false)) {
-                m_sun = body.get();
-            } else {
-                body->SetShader(m_lit);
-            }
+        if (spec->at("specification").value("emissive", false)) m_sun = body.get();
+        else body->SetShader(m_lit);
 
-            if (entry.contains("orbit")) {
-                const auto &o = entry["orbit"];
-                const float r = o.at("radius");
-                const float period = o.value("period", earthYear * std::pow(r / earthOrbit, 1.5f));
-                body->SetOrbit(byId.at(o.at("parent")), r, o.value("eccentricity", 0.0f),
-                               period, o.value("start_angle", 0.0f));
-            } else {
-                const auto &p = entry.at("position");
-                body->SetPosition({p.at("x"), p.at("y"), p.at("z")});
-            }
-
-            byId[entry.at("id")] = body.get();
-            m_bodies.push_back(std::move(body));
+        if (entry.contains("orbit")) {
+            const auto &o = entry["orbit"];
+            const float r = o.at("radius");
+            const float period = o.value("period", earthYear * std::pow(r / earthOrbit, 1.5f));
+            body->SetOrbit(m_byId.at(o.at("parent")), r, o.value("eccentricity", 0.0f),
+                           period, o.value("start_angle", 0.0f));
+        } else {
+            const auto &p = entry.at("position");
+            body->SetPosition({p.at("x"), p.at("y"), p.at("z")});
         }
 
+        m_byId[entry.at("id")] = body.get();
+        m_bodies.push_back(std::move(body));
         return true;
     }
 

@@ -18,6 +18,18 @@ namespace GameEngine::SpacePirate {
         int height{720};
     };
 
+    enum class GameState {
+        MainMenu,
+        Loading,
+        Playing,
+    };
+
+    struct LoadTask {
+        std::string label;
+        std::function<bool()> run;
+    };
+
+
     class Engine {
     public:
         Engine(Resolution res, const char *title);
@@ -42,15 +54,27 @@ namespace GameEngine::SpacePirate {
         bool loadAssets(char **argv);
 
     private:
-        void unloadAssets(void);
-
         void Draw(void);
 
         void DrawUI(void);
 
         void DrawFPS(int x, int y);
 
+        void StartLoading(void);
+
+        void RunNextLoadingTask(void);
+
+        void DrawLoading(void);
+
+        void DrawGame(void);
+
     private:
+        GameState m_state{GameState::MainMenu};
+        std::vector<LoadTask> m_tasks;
+
+        size_t m_nextTask{0};
+        bool m_running{true};
+
         const KeyBindings defaultKeyBindings;
         Game::SpacePirate::PlayerController *player{nullptr};
 

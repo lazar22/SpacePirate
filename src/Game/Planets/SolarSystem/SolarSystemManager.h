@@ -28,7 +28,9 @@ namespace Game::SpacePirate {
 
         Vector3 GravityAt(Vector3 point, const CelestialBodyManager *ignore = nullptr) const;
 
-        bool Load(const nlohmann::json &path);
+        bool BeginLoad(const nlohmann::json &path);
+
+        bool LoadBody(const nlohmann::json &entry);
 
 #if defined(_DEBUG) || !defined(NDEBUG)
         void GetCoordinates(const std::string &planetID, Vector3 &out) const;
@@ -48,6 +50,7 @@ namespace Game::SpacePirate {
 
         const CelestialBodyManager *m_sun{nullptr};
 
+        std::unordered_map<std::string, CelestialBodyManager *> m_byId;
         std::vector<std::unique_ptr<CelestialBodyManager> > m_bodies;
     };
 }

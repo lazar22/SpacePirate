@@ -36,70 +36,46 @@ namespace GameEngine::SpacePirate {
     }
 
     void Engine::Run() {
-        while (!WindowShouldClose()) {
+        while (m_running && !WindowShouldClose()) {
+            if (m_state == GameState::MainMenu && IsKeyPressed(KEY_ENTER)) StartLoading();
+
             BeginDrawing();
             ClearBackground(BLACK);
 
-            Draw();
-            EndMode3D();
-            DrawUI();
-
-            if (IsKeyPressed(KEY_TAB)) {
-                if (IsCursorHidden()) {
-                    EnableCursor();
-                } else {
-                    DisableCursor();
-                }
+            switch (m_state) {
+                case GameState::MainMenu:
+                    DrawText("Space Pirate: Press Enter To Start", 80, 80, 30, WHITE);
+                    break;
+                case GameState::Loading:
+                    DrawLoading();
+                    break;
+                case GameState::Playing:
+                    DrawGame();
             }
-
-#if defined(_DEBUG) || !defined(NDEBUG)
-            if (player != nullptr) {
-                player->Teleport(SolarSystem);
-            }
-#endif
 
             EndDrawing();
+
+            if (m_state == GameState::Loading) RunNextLoadingTask();
         }
     }
 
     bool Engine::loadAssets(char **argv) {
-        SetLoadFileDataCallback(LoadFromDisk);
-        SetLoadFileTextCallback(LoadTextFromDisk);
-
         if (!PHYSFS_init(argv[0]) || !PHYSFS_mount("assets.pak", nullptr, 1)) {
             std::cerr << "Failed to mount assets.pak" << std::endl;
-            return true;
+            return false;
         }
 
         SetLoadFileDataCallback(LoadFromDisk);
-
-        const auto shipOpt = LoadJsonFile("data/player/starter_ship.json");
-        if (!shipOpt) {
-            std::cerr << "Failed to load starter_ship.json" << std::endl;
-            CloseWindow();
-            exit(1);
-        }
-
-        player = new Game::SpacePirate::PlayerController({40000, 0, -1000}, *shipOpt, defaultKeyBindings);
-
-        const auto milkywayOut = LoadJsonFile("data/CelestialObjects/Galaxys/milkyway.json");
-        if (!milkywayOut) {
-            std::cerr << "Failed to load milkyway.json" << std::endl;
-            CloseWindow();
-            exit(1);
-        }
-
-        SolarSystem.Load(*milkywayOut);
+        SetLoadFileTextCallback(LoadTextFromDisk);
 
         return false;
     }
 
-    void Engine::unloadAssets() {
-    }
-
     void Engine::Draw() {
-        player->Update(GetFrameTime());
-        SolarSystem.Update(GetFrameTime());
+        const float dt = std::min(GetFrameTime(), 0.05f);
+
+        player->Update(dt);
+        SolarSystem.Update(dt);
 
         BeginMode3D(player->GetCamera());
 
@@ -119,5 +95,97 @@ namespace GameEngine::SpacePirate {
 
     void Engine::DrawFPS(const int x, const int y) {
         DrawText(std::to_string(GetFPS()).c_str(), x, y, 20, GREEN);
+    }
+
+    void Engine::StartLoading() {
+        m_state = GameState::Loading;
+
+        m_tasks.push_back({
+            "Ship", [this] {
+                const auto ship = LoadJsonFile("data/player/starter_ship.json");
+                if (!ship) {
+                    std::cerr << "Failed to load ship" << std::endl;
+                    return false;
+                }
+
+                const Vector3 spawnPos = {40000.0f, 0.0f, -1000.0f};
+                player = new Game::SpacePirate::PlayerController(spawnPos, *ship, defaultKeyBindings);
+
+                return true;
+            }
+        });
+
+        const auto system = LoadJsonFile("data/CelestialObjects/Galaxys/milkyway.json");
+        if (!system) {
+            m_running = false;
+            std::cerr << "Failed to load solar system" << std::endl;
+            return;
+        }
+
+        m_tasks.push_back({
+            "Star and Shaders", [this, data = *system] {
+                return SolarSystem.BeginLoad(data);
+            }
+        });
+
+        for (const auto &entry: system->at("planets_positions")) {
+            m_tasks.push_back({
+                entry.at("id").get<std::string>(),
+                [this, entry] { return SolarSystem.LoadBody(entry); }
+            });
+        }
+    }
+
+
+    void Engine::RunNextLoadingTask() {
+        if (m_nextTask >= m_tasks.size()) {
+            return;
+        }
+
+        if (!m_tasks[m_nextTask].run()) {
+            std::cerr << "Failed to load: " << m_tasks[m_nextTask].label << std::endl;
+            m_running = false;
+            return;
+        }
+
+        if (++m_nextTask == m_tasks.size()) {
+            m_state = GameState::Playing;
+            DisableCursor();
+        }
+    }
+
+    void Engine::DrawLoading() {
+        if (m_nextTask >= m_tasks.size()) {
+            return;
+        }
+
+        const int width = 400;
+        const int x = (GetScreenWidth() - width) / 2;
+        const int y = GetScreenHeight() / 2;
+        const float progress = static_cast<float>(m_nextTask) / m_tasks.size();
+
+        DrawText(TextFormat("Loading %s...", m_tasks[m_nextTask].label.c_str()), x, y - 30, 20, WHITE);
+        DrawRectangle(x, y, static_cast<int>(width * progress), 20, SKYBLUE);
+        DrawRectangleLines(x, y, width, 20, WHITE);
+    }
+
+    void Engine::DrawGame() {
+        Draw();
+        EndMode3D();
+        DrawUI();
+
+        if (IsKeyPressed(KEY_TAB)) {
+            if (IsCursorHidden()) {
+                EnableCursor();
+            } else {
+                DisableCursor();
+            }
+        }
+
+#if defined(_DEBUG) || !defined(NDEBUG)
+        if (player != nullptr) {
+            player->Teleport(SolarSystem);
+        }
+#endif
     }
 }
