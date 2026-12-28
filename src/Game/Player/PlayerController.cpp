@@ -26,6 +26,7 @@ namespace Game::SpacePirate {
         m_movementController->rotate(deltaTime, m_rotation);
         m_movementController->move(deltaTime, m_currentPos, m_rotation);
         m_movementController->boost(m_boostBar.current, m_boostBar.max, deltaTime);
+        m_movementController->toggleMouseLock();
 
         m_gravityVelocity = Vector3Add(m_gravityVelocity,
                                        Vector3Scale(solar_system.GravityAt(m_currentPos), deltaTime));

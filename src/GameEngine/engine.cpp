@@ -174,14 +174,6 @@ namespace GameEngine::SpacePirate {
         EndMode3D();
         DrawUI();
 
-        if (IsKeyPressed(KEY_TAB)) {
-            if (IsCursorHidden()) {
-                EnableCursor();
-            } else {
-                DisableCursor();
-            }
-        }
-
 #if defined(_DEBUG) || !defined(NDEBUG)
         if (player != nullptr) {
             player->Teleport(SolarSystem);

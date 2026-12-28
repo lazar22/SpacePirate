@@ -13,6 +13,8 @@ namespace GameEngine::SpacePirate {
         int backwardKey{KEY_S};
         int leftKey{KEY_A};
         int rightKey{KEY_D};
+        int boostKey{KEY_LEFT_SHIFT};
+        int mouseLockKey{KEY_TAB};
     };
 }
 

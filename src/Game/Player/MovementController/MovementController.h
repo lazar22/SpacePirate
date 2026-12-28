@@ -38,6 +38,8 @@ namespace Game::SpacePirate {
 
         bool rotate(float deltaTime, Vector3 &rotation);
 
+        bool toggleMouseLock(void);
+
         float getSpeed(void) const { return m_speed; }
 
     private:

@@ -54,7 +54,7 @@ namespace Game::SpacePirate {
     }
 
     bool MovementController::boost(float &current, const float max, const float deltaTime) {
-        const bool shift = IsKeyDown(KEY_LEFT_SHIFT);
+        const bool shift = IsKeyDown(m_keyBindings.boostKey);
         if (!shift) m_boostLocked = false;
 
         const bool boosting = shift && !m_boostLocked && current > 0.0f;
@@ -109,6 +109,20 @@ namespace Game::SpacePirate {
             rotation.x = Lerp(rotation.x, 0.0f, blend);
             rotation.y -= turn * m_rotationStats.returnSpeed * deltaTime;
             rotation.z = Lerp(rotation.z, turn * m_rotationStats.maxRoll, blend);
+        }
+
+        return true;
+    }
+
+    bool MovementController::toggleMouseLock() {
+        if (IsKeyPressed(m_keyBindings.mouseLockKey)) {
+            if (IsCursorHidden()) {
+                EnableCursor();
+            } else {
+                DisableCursor();
+            }
+        } else {
+            return false;
         }
 
         return true;
