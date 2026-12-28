@@ -1,0 +1,28 @@
+//
+// Created by roksa on 2026-12-28.
+//
+
+#ifndef SPACEPIRATE_MENUINTERFACE_H
+#define SPACEPIRATE_MENUINTERFACE_H
+
+#include <nlohmann/json.hpp>
+#include <string>
+
+#include "GameEngine/GUI/Components/components.h"
+
+namespace Game::SpacePirate::Menu {
+    enum class MenuAction { None, Play, Quit };
+
+    class MenuInterface {
+    public:
+        virtual ~MenuInterface(void) = default;
+
+    public:
+        virtual MenuAction Update(void) = 0;
+
+        virtual void Draw(void) const = 0;
+    };
+}
+
+
+#endif //SPACEPIRATE_MENUINTERFACE_H

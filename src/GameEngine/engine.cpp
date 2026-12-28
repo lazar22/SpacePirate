@@ -21,7 +21,7 @@ namespace GameEngine::SpacePirate {
 
         SetTargetFPS(60);
 
-        DisableCursor();
+        InitMenus();
 
         rlSetClipPlanes(1.0, 1000000.0);
     }
@@ -37,14 +37,19 @@ namespace GameEngine::SpacePirate {
 
     void Engine::Run() {
         while (m_running && !WindowShouldClose()) {
-            if (m_state == GameState::MainMenu && IsKeyPressed(KEY_ENTER)) StartLoading();
+            if (m_state == GameState::MainMenu) {
+                using Game::SpacePirate::Menu::MenuAction;
+                const MenuAction action = m_menu->Update();
+                if (action == MenuAction::Play) StartLoading();
+                else if (action == MenuAction::Quit) m_running = false;
+            }
 
             BeginDrawing();
             ClearBackground(BLACK);
 
             switch (m_state) {
                 case GameState::MainMenu:
-                    DrawText("Space Pirate: Press Enter To Start", 80, 80, 30, WHITE);
+                    m_menu->Draw();
                     break;
                 case GameState::Loading:
                     DrawLoading();
@@ -68,7 +73,7 @@ namespace GameEngine::SpacePirate {
         SetLoadFileDataCallback(LoadFromDisk);
         SetLoadFileTextCallback(LoadTextFromDisk);
 
-        return false;
+        return true;
     }
 
     void Engine::Draw() {
@@ -179,5 +184,9 @@ namespace GameEngine::SpacePirate {
             player->Teleport(SolarSystem);
         }
 #endif
+    }
+
+    void Engine::InitMenus() {
+        m_menu = std::make_unique<Game::SpacePirate::Menu::MainMenu>();
     }
 }

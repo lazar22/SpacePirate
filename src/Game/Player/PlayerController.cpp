@@ -13,7 +13,7 @@
 namespace Game::SpacePirate {
     PlayerController::PlayerController(const Vector3 startPos,
                                        const nlohmann::json &ship,
-                                       const GameEngine::SpacePirate::KeyBindings keyBindings) {
+                                       const GameEngine::SpacePirate::KeyBindings &keyBindings) {
         loadStats(ship);
 
         m_movementController = new MovementController(m_movementStats, m_rotationStats, keyBindings);
@@ -116,7 +116,7 @@ namespace Game::SpacePirate {
     }
 
 #if defined(_DEBUG) || !defined(NDEBUG)
-    void PlayerController::Teleport(SolarSystemManager &solar_system) {
+    void PlayerController::Teleport(const SolarSystemManager &solar_system) {
         if (IsKeyPressed(KEY_ONE)) {
             solar_system.GetCoordinates("sun", m_currentPos);
         }

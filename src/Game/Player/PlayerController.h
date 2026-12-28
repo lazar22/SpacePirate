@@ -30,7 +30,7 @@ namespace Game::SpacePirate {
     class PlayerController {
     public:
         PlayerController(Vector3 startPos, const nlohmann::json &ship,
-                         GameEngine::SpacePirate::KeyBindings keyBindings);
+                         const GameEngine::SpacePirate::KeyBindings &keyBindings);
 
         void Update(float deltaTime, const SolarSystemManager &solar_system);
 
@@ -43,7 +43,7 @@ namespace Game::SpacePirate {
         Vector3 GetCamOffset(void) const { return m_camOffset; }
 
 #if defined(_DEBUG) || !defined(NDEBUG)
-        void Teleport(SolarSystemManager &solar_system);
+        void Teleport(const SolarSystemManager &solar_system);
 #endif
 
     private:

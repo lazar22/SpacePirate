@@ -11,7 +11,7 @@
 int main(int argc, char **argv) {
     GameEngine::SpacePirate::Engine spacePirateEngine({1280, 720}, "Space Pirate");
 
-    if (spacePirateEngine.loadAssets(argv)) {
+    if (!spacePirateEngine.loadAssets(argv)) {
         std::cerr << "Failed to load assets" << std::endl;
         return 1;
     }

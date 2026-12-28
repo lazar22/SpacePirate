@@ -6,6 +6,8 @@
 #define SPACEPIRATE_ENGINE_H
 
 #include "KeyBindings.h"
+#include "Game/Menus/MenuInterface.h"
+#include "Game/Menus/MainMenu/mainmenu.h"
 #include "Game/Planets/SolarSystem/SolarSystemManager.h"
 #include "JSONReader/JsonReader.h"
 
@@ -68,6 +70,8 @@ namespace GameEngine::SpacePirate {
 
         void DrawGame(void);
 
+        void InitMenus(void);
+
     private:
         GameState m_state{GameState::MainMenu};
         std::vector<LoadTask> m_tasks;
@@ -79,6 +83,8 @@ namespace GameEngine::SpacePirate {
         Game::SpacePirate::PlayerController *player{nullptr};
 
         Game::SpacePirate::SolarSystemManager SolarSystem{};
+
+        std::unique_ptr<Game::SpacePirate::Menu::MenuInterface> m_menu;
 
         bool showFPS{true};
     };
