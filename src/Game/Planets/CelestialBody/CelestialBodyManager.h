@@ -45,12 +45,16 @@ namespace Game::SpacePirate {
         std::string GetID(void) const { return m_statsID; }
 #endif
 
-        float GetRadius() const { return m_stats.radius; }
+        float GetRadius(void) const { return m_stats.radius; }
+
+        float GetBodyRadius(void) const { return m_bodyRadius; }
+
+        float GetSurfaceGravity(void) const { return m_stats.surfaceGravity; }
 
     private:
         void RotateAroundItself(float deltaTime);
 
-        static bool FindPlanetCenter(const Model &model, Vector3 &result);
+        static bool FindPlanetCenter(const Model &model, Vector3 &result, float &outRadius);
 
     private:
         BodyStats m_stats;
@@ -67,6 +71,7 @@ namespace Game::SpacePirate {
         float m_orbitEcc{0.0f};
         float m_orbitPeriod{0.0f};
         float m_orbitMeanAnomaly{0.0f};
+        float m_bodyRadius{0.0f};
 
         GameEngine::SpacePirate::ModelLoader m_model{};
 

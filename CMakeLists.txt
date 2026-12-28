@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 
 project(
         SpacePirate
@@ -25,20 +25,7 @@ find_package(PhysFS CONFIG REQUIRED)
 
 target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
-add_executable(SpacePirate ${SPACEPIRATE_SOURCES}
-        src/GameEngine/engine.h
-        src/GameEngine/engine.cpp
-        src/Game/Player/CameraController/CameraController.cpp
-        src/Game/Player/CameraController/CameraController.h
-        src/GameEngine/ChunkRendering/GridKey.h
-        src/GameEngine/ChunkRendering/WorldManager.cpp
-        src/GameEngine/ChunkRendering/WorldManager.h
-        src/GameEngine/ModelLoader/ModelLoader.cpp
-        src/GameEngine/ModelLoader/ModelLoader.h
-        src/Game/Planets/CelestialBody/CelestialBodyManager.cpp
-        src/Game/Planets/CelestialBody/CelestialBodyManager.h
-        src/Game/Planets/SolarSystem/SolarSystemManager.cpp
-        src/Game/Planets/SolarSystem/SolarSystemManager.h)
+add_executable(SpacePirate ${SPACEPIRATE_SOURCES})
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
@@ -47,11 +34,19 @@ target_include_directories(SpacePirate PRIVATE
 target_link_libraries(SpacePirate PRIVATE
         raylib
         nlohmann_json::nlohmann_json
-        $<IF:$<TARGET_EXISTS:PhysFS::PhysFS>,PhysFS::PhysFS,PhysFS::PhysFS-static>   # new
+        $<IF:$<TARGET_EXISTS:PhysFS::PhysFS>,PhysFS::PhysFS,PhysFS::PhysFS-static>
 )
 
 if (WIN32)
     target_link_libraries(SpacePirate PRIVATE winmm gdi32 opengl32)
+
+    add_custom_command(TARGET SpacePirate POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:SpacePirate>
+            "$<TARGET_FILE_DIR:SpacePirate>"
+            COMMAND_EXPAND_LISTS
+            COMMENT "Copying runtime DLLs to output directory"
+    )
 endif ()
 
 if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake")

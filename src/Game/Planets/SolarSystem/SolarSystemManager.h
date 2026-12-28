@@ -26,11 +26,13 @@ namespace Game::SpacePirate {
 
         void Draw(const Camera3D &cam);
 
-        Vector3 GravityAt(Vector3 point, const CelestialBodyManager *ignore = nullptr) const;
-
         bool BeginLoad(const nlohmann::json &path);
 
         bool LoadBody(const nlohmann::json &entry);
+
+        Vector3 GravityAt(Vector3 point) const;
+
+        void ResolveCollision(Vector3 &pos, float radius, Vector3 &velocity) const;
 
 #if defined(_DEBUG) || !defined(NDEBUG)
         void GetCoordinates(const std::string &planetID, Vector3 &out) const;

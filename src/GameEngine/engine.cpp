@@ -74,8 +74,8 @@ namespace GameEngine::SpacePirate {
     void Engine::Draw() {
         const float dt = std::min(GetFrameTime(), 0.05f);
 
-        player->Update(dt);
         SolarSystem.Update(dt);
+        player->Update(dt, SolarSystem);
 
         BeginMode3D(player->GetCamera());
 

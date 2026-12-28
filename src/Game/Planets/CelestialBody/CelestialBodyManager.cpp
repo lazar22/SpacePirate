@@ -51,7 +51,11 @@ namespace Game::SpacePirate {
         const BoundingBox box = GetModelBoundingBox(m_model.GetModel());
         m_center = Vector3Scale(Vector3Add(box.min, box.max), 0.5f);
 
-        if (!FindPlanetCenter(m_model.GetModel(), m_center)) {
+        float sphere = 0.0f;
+        if (FindPlanetCenter(m_model.GetModel(), m_center, sphere)) {
+            m_bodyRadius = sphere * m_model.GetScale();
+        } else {
+            m_bodyRadius = m_stats.radius;
             TraceLog(LOG_WARNING, "No sphere found, using bounding box center");
         }
 
@@ -110,7 +114,7 @@ namespace Game::SpacePirate {
         };
     }
 
-    bool CelestialBodyManager::FindPlanetCenter(const Model &model, Vector3 &result) {
+    bool CelestialBodyManager::FindPlanetCenter(const Model &model, Vector3 &result, float &outRadius) {
         float bestRadius = 0.0f;
 
         for (int i = 0; i < model.meshCount; i++) {
@@ -161,6 +165,7 @@ namespace Game::SpacePirate {
             }
         }
 
+        outRadius = bestRadius;
         return bestRadius > 0.0f;
     }
 }

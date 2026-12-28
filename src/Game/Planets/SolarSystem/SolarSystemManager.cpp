@@ -51,8 +51,46 @@ namespace Game::SpacePirate {
         }
     }
 
-    Vector3 SolarSystemManager::GravityAt(Vector3 point, const CelestialBodyManager *ignore) const {
-        return Vector3{0.0f, 0.0f, 0.0f};
+    Vector3 SolarSystemManager::GravityAt(const Vector3 point) const {
+        constexpr float rangeFactor = 5.0f; // Planet Gravity Reach (in planet radi)
+        constexpr float gravityScale = 20.0f;
+
+        Vector3 total{};
+
+        for (const auto &planet: m_bodies) {
+            const Vector3 to = Vector3Subtract(planet->GetPosition(), point);
+            const float range = planet->GetBodyRadius() * rangeFactor;
+            const float altitude = Vector3Length(to) - planet->GetBodyRadius();
+
+            if (altitude >= range) {
+                continue;
+            }
+
+            const float t = 1.0f - Clamp(altitude / range, 0.0f, 1.0f);
+            const float pull = planet->GetSurfaceGravity() * gravityScale * t * t;
+            total = Vector3Add(total, Vector3Scale(Vector3Normalize(to), pull));
+        }
+
+        return total;
+    }
+
+    void SolarSystemManager::ResolveCollision(Vector3 &pos, const float radius, Vector3 &velocity) const {
+        for (const auto &planet: m_bodies) {
+            const Vector3 away = Vector3Subtract(pos, planet->GetPosition());
+            const float minDist = planet->GetBodyRadius() + radius;
+
+            if (Vector3Length(away) >= minDist) {
+                continue;
+            }
+
+            const Vector3 n = Vector3Normalize(away);
+            pos = Vector3Add(planet->GetPosition(), Vector3Scale(n, minDist));
+
+            const float into = Vector3DotProduct(velocity, n);
+            if (into < 0.0f) {
+                velocity = Vector3Subtract(velocity, Vector3Scale(n, into));
+            }
+        }
     }
 
     bool SolarSystemManager::BeginLoad(const nlohmann::json &path) {

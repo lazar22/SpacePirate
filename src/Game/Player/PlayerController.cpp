@@ -22,10 +22,18 @@ namespace Game::SpacePirate {
         m_playerCam = new CameraController(m_currentPos, m_movementStats.speed);
     }
 
-    void PlayerController::Update(const float deltaTime) {
+    void PlayerController::Update(const float deltaTime, const SolarSystemManager &solar_system) {
         m_movementController->rotate(deltaTime, m_rotation);
         m_movementController->move(deltaTime, m_currentPos, m_rotation);
         m_movementController->boost(m_boostBar.current, m_boostBar.max, deltaTime);
+
+        m_gravityVelocity = Vector3Add(m_gravityVelocity,
+                                       Vector3Scale(solar_system.GravityAt(m_currentPos), deltaTime));
+        m_gravityVelocity = Vector3Scale(m_gravityVelocity, std::exp(-deltaTime));
+        m_gravityVelocity = Vector3ClampValue(m_gravityVelocity, 0.0f, 300.0f); // Temp to be always escapable
+
+        m_currentPos = Vector3Add(m_currentPos, Vector3Scale(m_gravityVelocity, deltaTime));
+        solar_system.ResolveCollision(m_currentPos, m_modelSize * 0.04f, m_gravityVelocity);
 
         const Matrix look = MatrixMultiply(MatrixRotateX(m_rotation.x), MatrixRotateY(m_rotation.y));
         m_playerModel.SetTransform(MatrixMultiply(MatrixRotateZ(m_rotation.z), look));

@@ -35,7 +35,7 @@ namespace Game::SpacePirate {
         PlayerController(Vector3 startPos, const nlohmann::json &ship,
                          GameEngine::SpacePirate::KeyBindings keyBindings);
 
-        void Update(float deltaTime);
+        void Update(float deltaTime, const SolarSystemManager &solar_system);
 
         void Draw(void) const;
 
@@ -58,6 +58,7 @@ namespace Game::SpacePirate {
         Vector3 m_camOffset = {0.0f, 2.8f, -6.9f};
         Vector3 m_currentPos;
         Vector3 m_rotation{0.0f, 0.0f, 0.0f};
+        Vector3 m_gravityVelocity{0.0f, 0.0f, 0.0f};
 
         CameraController *m_playerCam;
         Camera3D m_camera;
