@@ -1,0 +1,31 @@
+{
+  "button_texture": "",
+  "click_sound": "",
+  "title": {
+    "text": "Space Pirate",
+    "font_size": 40,
+    "y": 150
+  },
+  "buttons": [
+    {
+      "id": "play",
+      "text": "New Game",
+      "y": 300
+    },
+    {
+      "id": "play",
+      "text": "Continue",
+      "y": 370
+    },
+    {
+      "id": "settings",
+      "text": "Settings",
+      "y": 440
+    },
+    {
+      "id": "quit",
+      "text": "Quit",
+      "y": 510
+    }
+  ]
+}

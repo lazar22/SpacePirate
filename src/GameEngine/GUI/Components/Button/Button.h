@@ -11,9 +11,15 @@
 #include "GameEngine/KeyBindings.h"
 
 namespace GameEngine::SpacePirate::GUI::Components::Button {
+    struct ButtonStyle {
+        const Texture2D *texture{nullptr};
+        const Sound *clickSound{nullptr};
+    };
+
     class Button {
     public:
-        Button(const Rectangle bounds, const std::string &text) : m_bounds(bounds), m_text(text) {
+        Button(const Rectangle bounds, const std::string &text, const ButtonStyle style = {})
+            : m_bounds(bounds), m_text(text), m_style(style) {
         }
 
         bool Update(void);
@@ -23,6 +29,8 @@ namespace GameEngine::SpacePirate::GUI::Components::Button {
         bool IsHovered(void) const { return m_hover; }
 
     private:
+        ButtonStyle m_style;
+
         Rectangle m_bounds;
         std::string m_text;
 

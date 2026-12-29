@@ -13,6 +13,7 @@ namespace GameEngine::SpacePirate {
         SetConfigFlags(FLAG_MSAA_4X_HINT);
 
         InitWindow(res.width, res.height, title);
+        InitAudioDevice();
 
         if (!IsWindowReady()) {
             std::cerr << "Window not ready" << std::endl;
@@ -20,8 +21,6 @@ namespace GameEngine::SpacePirate {
         }
 
         SetTargetFPS(60);
-
-        InitMenus();
 
         rlSetClipPlanes(1.0, 1000000.0);
     }
@@ -31,6 +30,9 @@ namespace GameEngine::SpacePirate {
             delete player;
         }
 
+        m_menu.reset();
+
+        CloseAudioDevice();
         CloseWindow();
         PHYSFS_deinit();
     }
@@ -72,6 +74,8 @@ namespace GameEngine::SpacePirate {
 
         SetLoadFileDataCallback(LoadFromDisk);
         SetLoadFileTextCallback(LoadTextFromDisk);
+
+        InitMenus();
 
         return true;
     }
@@ -187,6 +191,7 @@ namespace GameEngine::SpacePirate {
     }
 
     void Engine::InitMenus() {
-        m_menu = std::make_unique<Game::SpacePirate::Menu::MainMenu>();
+        const auto mainMenuConfig = LoadJsonFile("data/GUI/mainmenu.json");
+        m_menu = std::make_unique<Game::SpacePirate::Menu::MainMenu>(mainMenuConfig.value_or(nlohmann::json::object()));
     }
 }
