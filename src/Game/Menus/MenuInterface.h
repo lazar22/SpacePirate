@@ -9,6 +9,7 @@
 #include <string>
 
 #include "GameEngine/GUI/Components/components.h"
+#include "GameEngine/KeyBindings.h"
 
 namespace Game::SpacePirate::Menu {
     enum class MenuAction { None, Play, Quit };
@@ -18,7 +19,7 @@ namespace Game::SpacePirate::Menu {
         virtual ~MenuInterface(void) = default;
 
     public:
-        virtual MenuAction Update(void) = 0;
+        virtual MenuAction Update(const GameEngine::SpacePirate::KeyBindings &keyBindings) = 0;
 
         virtual void Draw(void) const = 0;
     };

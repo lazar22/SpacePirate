@@ -22,7 +22,7 @@ namespace GameEngine::SpacePirate::GUI::Components::Button {
             : m_bounds(bounds), m_text(text), m_style(style) {
         }
 
-        bool Update(void);
+        bool Update(const KeyBindings &key_bindings);
 
         void Draw(void) const;
 

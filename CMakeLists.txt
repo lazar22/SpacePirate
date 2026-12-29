@@ -31,7 +31,13 @@ add_executable(SpacePirate ${SPACEPIRATE_SOURCES}
         src/Game/Menus/MenuInterface.h
         src/GameEngine/GUI/Components/Button/Button.cpp
         src/GameEngine/GUI/Components/Button/Button.h
-        src/GameEngine/GUI/Components/components.h)
+        src/GameEngine/GUI/Components/components.h
+        src/GameEngine/GUI/Components/Slider/Slider.cpp
+        src/GameEngine/GUI/Components/Slider/Slider.h
+        src/GameEngine/GUI/Theme/Theme.cpp
+        src/GameEngine/GUI/Theme/Theme.h
+        src/GameEngine/Preferences.cpp
+        src/GameEngine/Preferences.h)
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"

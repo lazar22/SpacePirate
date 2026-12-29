@@ -6,5 +6,6 @@
 #define SPACEPIRATE_COMPONENTS_H
 
 #include "Button/Button.h"
+#include "Slider/Slider.h"
 
 #endif //SPACEPIRATE_COMPONENTS_H

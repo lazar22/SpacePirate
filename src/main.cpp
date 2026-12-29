@@ -8,8 +8,11 @@
 #include <GameEngine/KeyBindings.h>
 #include <GameEngine/engine.h>
 
+#include "GameEngine/Preferences.h"
+
 int main(int argc, char **argv) {
-    GameEngine::SpacePirate::Engine spacePirateEngine({1280, 720}, "Space Pirate");
+    const auto prefs = GameEngine::SpacePirate::Preferences::LoadOrCreate();
+    GameEngine::SpacePirate::Engine spacePirateEngine(prefs, "Space Pirate");
 
     if (!spacePirateEngine.loadAssets(argv)) {
         std::cerr << "Failed to load assets" << std::endl;

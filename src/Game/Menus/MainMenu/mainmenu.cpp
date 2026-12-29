@@ -36,19 +36,23 @@ namespace Game::SpacePirate::Menu {
             m_buttons.push_back({"play", Button({x, 300, 200, 50}, "Play")});
             m_buttons.push_back({"quit", Button({x, 370, 200, 50}, "Quit")});
         }
+
+        m_slider = new Slider({x, 600}, {"Test", 0, 100, 25});
     }
 
-    MenuAction MainMenu::Update() {
+    MenuAction MainMenu::Update(const GameEngine::SpacePirate::KeyBindings &keyBindings) {
         auto action = MenuAction::None;
         bool hovered = false;
 
         for (auto &[id, button]: m_buttons) {
-            if (button.Update()) {
+            if (button.Update(keyBindings)) {
                 if (id == "play") action = MenuAction::Play;
                 else if (id == "quit") action = MenuAction::Quit;
             }
             hovered = hovered || button.IsHovered();
         }
+
+        m_slider->Update(keyBindings);
 
         if (IsKeyPressed(KEY_ENTER)) action = MenuAction::Play;
 
@@ -60,5 +64,7 @@ namespace Game::SpacePirate::Menu {
     void MainMenu::Draw() const {
         DrawText(label->text.c_str(), label->x, label->y, label->font, label->color);
         for (const auto &entry: m_buttons) entry.button.Draw();
+
+        m_slider->Draw();
     }
 }

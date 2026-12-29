@@ -9,6 +9,7 @@
 
 namespace Game::SpacePirate::Menu {
     using Button = GameEngine::SpacePirate::GUI::Components::Button::Button;
+    using Slider = GameEngine::SpacePirate::GUI::Components::Slider::Slider;
 
     struct Entry {
         std::string id;
@@ -32,7 +33,7 @@ namespace Game::SpacePirate::Menu {
     public:
         void Draw(void) const override;
 
-        MenuAction Update(void) override;
+        MenuAction Update(const GameEngine::SpacePirate::KeyBindings &keyBindings) override;
 
     private:
         std::vector<Entry> m_buttons;
@@ -41,6 +42,9 @@ namespace Game::SpacePirate::Menu {
 
         std::string m_btnTexturePath;
         std::string m_btnSoundPath;
+
+        // Test
+        Slider *m_slider{nullptr};
     };
 }
 

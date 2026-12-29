@@ -5,22 +5,31 @@
 
 #include <iostream>
 
+#include "GameEngine/GUI/Theme/Theme.h"
+
 #include "raymath.h"
 #include "rlgl.h"
 
 namespace GameEngine::SpacePirate {
-    Engine::Engine(const Resolution res, const char *title) {
-        SetConfigFlags(FLAG_MSAA_4X_HINT);
+    Engine::Engine(const Preferences::Data &pref, const char *title)
+        : defaultKeyBindings(pref.keyBindings) {
+        unsigned int flags{0};
 
-        InitWindow(res.width, res.height, title);
-        InitAudioDevice();
+        if (pref.msaa) flags |= FLAG_MSAA_4X_HINT;
+        if (pref.vsync) flags |= FLAG_VSYNC_HINT;
+        if (pref.fullscreen) flags |= FLAG_FULLSCREEN_MODE;
+        SetConfigFlags(flags);
+
+        InitWindow(pref.windowWidth, pref.windowHeight, title);
 
         if (!IsWindowReady()) {
             std::cerr << "Window not ready" << std::endl;
             exit(1);
         }
 
-        SetTargetFPS(60);
+        InitAudioDevice();
+        SetMasterVolume(pref.volume);
+        SetTargetFPS(pref.windowFPSLock);
 
         rlSetClipPlanes(1.0, 1000000.0);
     }
@@ -41,7 +50,7 @@ namespace GameEngine::SpacePirate {
         while (m_running && !WindowShouldClose()) {
             if (m_state == GameState::MainMenu) {
                 using Game::SpacePirate::Menu::MenuAction;
-                const MenuAction action = m_menu->Update();
+                const MenuAction action = m_menu->Update(defaultKeyBindings);
                 if (action == MenuAction::Play) StartLoading();
                 else if (action == MenuAction::Quit) m_running = false;
             }
@@ -74,6 +83,8 @@ namespace GameEngine::SpacePirate {
 
         SetLoadFileDataCallback(LoadFromDisk);
         SetLoadFileTextCallback(LoadTextFromDisk);
+
+        GUI::Theme::Load("data/GUI/theme.json");
 
         InitMenus();
 

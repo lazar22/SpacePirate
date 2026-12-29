@@ -6,6 +6,7 @@
 #define SPACEPIRATE_ENGINE_H
 
 #include "KeyBindings.h"
+#include "Preferences.h"
 #include "Game/Menus/MenuInterface.h"
 #include "Game/Menus/MainMenu/mainmenu.h"
 #include "Game/Planets/SolarSystem/SolarSystemManager.h"
@@ -34,7 +35,7 @@ namespace GameEngine::SpacePirate {
 
     class Engine {
     public:
-        Engine(Resolution res, const char *title);
+        Engine(const Preferences::Data &pref, const char *title);
 
         ~Engine(void);
 

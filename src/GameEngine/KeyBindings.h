@@ -16,7 +16,7 @@ namespace GameEngine::SpacePirate {
         int boostKey{KEY_LEFT_SHIFT};
         int mouseLockKey{KEY_TAB};
         int fireKey{MOUSE_BUTTON_LEFT};
-        
+
         // GUI
         int interactKey{MOUSE_BUTTON_LEFT};
     };

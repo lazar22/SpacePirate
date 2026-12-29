@@ -3,16 +3,17 @@
 //
 
 #include "Button.h"
+#include "GameEngine/GUI/Theme/Theme.h"
 
 #define NUM_FRAMES  3
 
 namespace GameEngine::SpacePirate::GUI::Components::Button {
-    bool Button::Update() {
+    bool Button::Update(const KeyBindings &key_bindings) {
         m_hover = CheckCollisionPointRec(GetMousePosition(), m_bounds);
-        if (m_hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) m_pressed = true;
+        if (m_hover && IsMouseButtonPressed(key_bindings.interactKey)) m_pressed = true;
 
         bool clicked = false;
-        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+        if (IsMouseButtonReleased(key_bindings.interactKey)) {
             clicked = m_pressed && m_hover;
             m_pressed = false;
         }
@@ -25,17 +26,20 @@ namespace GameEngine::SpacePirate::GUI::Components::Button {
     }
 
     void Button::Draw() const {
+        const auto &theme = Theme::Get();
+
         if (m_style.texture && m_style.texture->id != 0) {
             const float h = m_style.texture->height / 3.0f;
             const int frame = m_hover ? (m_pressed ? 2 : 1) : 0;
             const Rectangle source{0, frame * h, static_cast<float>(m_style.texture->width), h};
-            DrawTexturePro(*m_style.texture, source, m_bounds, {0, 0}, 0.0f, WHITE);
+            DrawTexturePro(*m_style.texture, source, m_bounds, {0, 0}, 0.0f, theme.surface);
         } else {
-            DrawRectangleRec(m_bounds, m_hover ? SKYBLUE : WHITE);
+            DrawRectangleRec(m_bounds, m_hover ? theme.accent : theme.surface);
         }
 
-        const int width = MeasureText(m_text.c_str(), 20);
+        const int width = MeasureText(m_text.c_str(), theme.fontSize);
         DrawText(m_text.c_str(), static_cast<int>(m_bounds.x + (m_bounds.width - width) / 2),
-                 static_cast<int>(m_bounds.y + (m_bounds.height - 20) / 2), 20, BLACK);
+                 static_cast<int>(m_bounds.y + (m_bounds.height - theme.fontSize) / 2),
+                 theme.fontSize, theme.buttonText);
     }
 }
