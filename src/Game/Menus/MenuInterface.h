@@ -12,7 +12,13 @@
 #include "GameEngine/KeyBindings.h"
 
 namespace Game::SpacePirate::Menu {
-    enum class MenuAction { None, Play, Quit };
+    enum class MenuAction {
+        None,
+        Settings,
+        MainMenu,
+        Play,
+        Quit
+    };
 
     class MenuInterface {
     public:

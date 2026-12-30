@@ -23,6 +23,7 @@ namespace GameEngine::SpacePirate {
 
     enum class GameState {
         MainMenu,
+        SettingsMenu,
         Loading,
         Playing,
     };
@@ -85,7 +86,7 @@ namespace GameEngine::SpacePirate {
 
         Game::SpacePirate::SolarSystemManager SolarSystem{};
 
-        std::unique_ptr<Game::SpacePirate::Menu::MenuInterface> m_menu;
+        std::unordered_map<GameState, std::unique_ptr<Game::SpacePirate::Menu::MenuInterface> > m_menu;
 
         bool showFPS{true};
     };

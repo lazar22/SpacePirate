@@ -25,19 +25,7 @@ find_package(PhysFS CONFIG REQUIRED)
 
 target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
-add_executable(SpacePirate ${SPACEPIRATE_SOURCES}
-        src/Game/Menus/MainMenu/mainmenu.cpp
-        src/Game/Menus/MainMenu/mainmenu.h
-        src/Game/Menus/MenuInterface.h
-        src/GameEngine/GUI/Components/Button/Button.cpp
-        src/GameEngine/GUI/Components/Button/Button.h
-        src/GameEngine/GUI/Components/components.h
-        src/GameEngine/GUI/Components/Slider/Slider.cpp
-        src/GameEngine/GUI/Components/Slider/Slider.h
-        src/GameEngine/GUI/Theme/Theme.cpp
-        src/GameEngine/GUI/Theme/Theme.h
-        src/GameEngine/Preferences.cpp
-        src/GameEngine/Preferences.h)
+add_executable(SpacePirate ${SPACEPIRATE_SOURCES})
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"

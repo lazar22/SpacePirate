@@ -8,14 +8,6 @@
 #include "Game/Menus/MenuInterface.h"
 
 namespace Game::SpacePirate::Menu {
-    using Button = GameEngine::SpacePirate::GUI::Components::Button::Button;
-    using Slider = GameEngine::SpacePirate::GUI::Components::Slider::Slider;
-
-    struct Entry {
-        std::string id;
-        Button button;
-    };
-
     struct LabelInfo {
         std::string text;
         float x;
@@ -26,7 +18,7 @@ namespace Game::SpacePirate::Menu {
 
     class MainMenu : public MenuInterface {
     public:
-        MainMenu(const nlohmann::json &config);
+        explicit MainMenu(const nlohmann::json &config);
 
         ~MainMenu(void) override = default;
 
@@ -36,6 +28,14 @@ namespace Game::SpacePirate::Menu {
         MenuAction Update(const GameEngine::SpacePirate::KeyBindings &keyBindings) override;
 
     private:
+        using Button = GameEngine::SpacePirate::GUI::Components::Button::Button;
+        using Slider = GameEngine::SpacePirate::GUI::Components::Slider::Slider;
+
+        struct Entry {
+            std::string id;
+            Button button;
+        };
+
         std::vector<Entry> m_buttons;
 
         LabelInfo *label{nullptr};

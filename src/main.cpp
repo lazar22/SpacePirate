@@ -11,15 +11,23 @@
 #include "GameEngine/Preferences.h"
 
 int main(int argc, char **argv) {
-    const auto prefs = GameEngine::SpacePirate::Preferences::LoadOrCreate();
-    GameEngine::SpacePirate::Engine spacePirateEngine(prefs, "Space Pirate");
+    std::set_terminate([]() {
+        std::cerr << "TERMINATE called\n";
+        std::abort();
+    });
 
-    if (!spacePirateEngine.loadAssets(argv)) {
-        std::cerr << "Failed to load assets" << std::endl;
+    try {
+        const auto prefs = GameEngine::SpacePirate::Preferences::LoadOrCreate();
+        GameEngine::SpacePirate::Engine spacePirateEngine(prefs, "Space Pirate");
+
+        if (!spacePirateEngine.loadAssets(argv)) return 1;
+
+        TraceLog(LOG_INFO, "MAIN: calling Run");
+        spacePirateEngine.Run();
+    } catch (const std::exception &e) {
+        std::cerr << "CRASH: " << e.what() << std::endl;
         return 1;
     }
-
-    spacePirateEngine.Run();
 
     return 0;
 }

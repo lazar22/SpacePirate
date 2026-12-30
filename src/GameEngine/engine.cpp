@@ -9,6 +9,7 @@
 
 #include "raymath.h"
 #include "rlgl.h"
+#include "Game/Menus/SettingsMenu/settingsmenu.h"
 
 namespace GameEngine::SpacePirate {
     Engine::Engine(const Preferences::Data &pref, const char *title)
@@ -39,7 +40,7 @@ namespace GameEngine::SpacePirate {
             delete player;
         }
 
-        m_menu.reset();
+        m_menu.clear();;
 
         CloseAudioDevice();
         CloseWindow();
@@ -48,11 +49,24 @@ namespace GameEngine::SpacePirate {
 
     void Engine::Run() {
         while (m_running && !WindowShouldClose()) {
-            if (m_state == GameState::MainMenu) {
+            if (m_state == GameState::MainMenu || m_state == GameState::SettingsMenu) {
                 using Game::SpacePirate::Menu::MenuAction;
-                const MenuAction action = m_menu->Update(defaultKeyBindings);
-                if (action == MenuAction::Play) StartLoading();
-                else if (action == MenuAction::Quit) m_running = false;
+                switch (m_menu.at(m_state)->Update(defaultKeyBindings)) {
+                    case MenuAction::Play:
+                        StartLoading();
+                        break;
+                    case MenuAction::Settings:
+                        TraceLog(LOG_INFO, "Opening Settings");
+                        m_state = GameState::SettingsMenu;
+                        break;
+                    case MenuAction::MainMenu:
+                        TraceLog(LOG_INFO, "Opening MainMenu");
+                        m_state = GameState::MainMenu;
+                        break;
+                    case MenuAction::Quit: m_running = false;
+                        break;
+                    case MenuAction::None: break;
+                }
             }
 
             BeginDrawing();
@@ -60,7 +74,10 @@ namespace GameEngine::SpacePirate {
 
             switch (m_state) {
                 case GameState::MainMenu:
-                    m_menu->Draw();
+                    m_menu[GameState::MainMenu]->Draw();
+                    break;
+                case GameState::SettingsMenu:
+                    m_menu[GameState::SettingsMenu]->Draw();
                     break;
                 case GameState::Loading:
                     DrawLoading();
@@ -202,7 +219,20 @@ namespace GameEngine::SpacePirate {
     }
 
     void Engine::InitMenus() {
+        TraceLog(LOG_INFO, "Engine: Loading Menus");
         const auto mainMenuConfig = LoadJsonFile("data/GUI/mainmenu.json");
-        m_menu = std::make_unique<Game::SpacePirate::Menu::MainMenu>(mainMenuConfig.value_or(nlohmann::json::object()));
+        m_menu[GameState::MainMenu] =
+                std::make_unique<Game::SpacePirate::Menu::MainMenu>(mainMenuConfig.value_or(nlohmann::json::object()));
+
+        // const auto settingsMenuConfig = LoadJsonFile("data/GUI/settingsmenu.json");
+        m_menu[GameState::SettingsMenu] =
+                std::make_unique<Game::SpacePirate::Menu::SettingsMenu>(
+                    mainMenuConfig.value_or(nlohmann::json::object()));
+
+        for (auto &entry: m_menu) {
+            if (entry.second == nullptr) {
+                TraceLog(LOG_ERROR, "InitMenus: Failed to create menu");
+            }
+        }
     }
 }

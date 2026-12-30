@@ -47,6 +47,7 @@ namespace Game::SpacePirate::Menu {
         for (auto &[id, button]: m_buttons) {
             if (button.Update(keyBindings)) {
                 if (id == "play") action = MenuAction::Play;
+                else if (id == "settings") action = MenuAction::Settings;
                 else if (id == "quit") action = MenuAction::Quit;
             }
             hovered = hovered || button.IsHovered();
