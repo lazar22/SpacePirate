@@ -21,7 +21,7 @@ namespace GameEngine::SpacePirate::Preferences {
     }
 
     bool Save(const Data &data) {
-        const nlohmann::json j = {
+        nlohmann::json j = {
             {"width", data.windowWidth},
             {"height", data.windowHeight},
             {"fps", data.windowFPSLock},
@@ -29,15 +29,12 @@ namespace GameEngine::SpacePirate::Preferences {
             {"vsync", data.vsync},
             {"msaa", data.msaa},
             {"volume", data.volume},
-            {
-                "keys",
-                {"forward", static_cast<int>(data.keyBindings.forwardKey)},
-                {"backwords", static_cast<int>(data.keyBindings.backwardKey)},
-                {"left", static_cast<int>(data.keyBindings.leftKey)},
-                {"right", static_cast<int>(data.keyBindings.rightKey)},
-                //{"interact", static_cast<int>(data.keyBindings.interactKey)} // Mouse key
-            }
         };
+
+        for (const auto &[name, member]: KEY_TABLE) {
+            j["keys"][name] = data.keyBindings.*member;
+        }
+
 
         std::ofstream file(FilePath());
         file << j.dump(4);
@@ -64,13 +61,9 @@ namespace GameEngine::SpacePirate::Preferences {
             data.volume = j.value("volume", data.volume);
 
             const auto keys = j.value("keys", nlohmann::json::object());
-            ReadKey(keys, "forward", data.keyBindings.forwardKey);
-            ReadKey(keys, "backwords", data.keyBindings.backwardKey);
-            ReadKey(keys, "left", data.keyBindings.leftKey);
-            ReadKey(keys, "right", data.keyBindings.rightKey);
-            ReadKey(keys, "boost", data.keyBindings.boostKey);
-            ReadKey(keys, "toggleMouse", data.keyBindings.mouseLockKey);
-            // ReadKey(keys, "interact", data.keyBindings.interactKey);
+            for (const auto &[name, member]: KEY_TABLE) {
+                data.keyBindings.*member = keys.value(name, data.keyBindings.*member);
+            }
         } catch (const nlohmann::json::exception &e) {
             std::cerr << "Bad preferences.json: " << e.what() << std::endl;
             return Data{};

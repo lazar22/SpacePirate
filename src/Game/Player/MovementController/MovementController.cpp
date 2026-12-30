@@ -23,8 +23,8 @@ namespace Game::SpacePirate {
     bool MovementController::move(const float deltaTime, Vector3 &currentPos, const Vector3 &rotation) {
         Vector3 moveDir{0.0f, 0.0f, 0.0f};
 
-        if (IsKeyDown(m_keyBindings.forwardKey)) moveDir.z += 1.0f;
-        if (IsKeyDown(m_keyBindings.backwardKey)) moveDir.z -= 1.0f;
+        if (GameEngine::SpacePirate::IsBindingDown(m_keyBindings.forwardKey)) moveDir.z += 1.0f;
+        if (GameEngine::SpacePirate::IsBindingDown(m_keyBindings.backwardKey)) moveDir.z -= 1.0f;
 
         const bool hasInput = Vector3LengthSqr(moveDir) > 0.0f;
 
@@ -54,7 +54,7 @@ namespace Game::SpacePirate {
     }
 
     bool MovementController::boost(float &current, const float max, const float deltaTime) {
-        const bool shift = IsKeyDown(m_keyBindings.boostKey);
+        const bool shift = GameEngine::SpacePirate::IsBindingDown(m_keyBindings.boostKey);
         if (!shift) m_boostLocked = false;
 
         const bool boosting = shift && !m_boostLocked && current > 0.0f;
@@ -100,8 +100,8 @@ namespace Game::SpacePirate {
 
         float turn = 0.0f;
 
-        if (IsKeyDown(m_keyBindings.leftKey)) turn -= 1.0f;
-        if (IsKeyDown(m_keyBindings.rightKey)) turn += 1.0f;
+        if (GameEngine::SpacePirate::IsBindingDown(m_keyBindings.leftKey)) turn -= 1.0f;
+        if (GameEngine::SpacePirate::IsBindingDown(m_keyBindings.rightKey)) turn += 1.0f;
 
         const float blend = 1.0f - std::exp(-m_rotationStats.returnSpeed * deltaTime);
 
@@ -115,7 +115,7 @@ namespace Game::SpacePirate {
     }
 
     bool MovementController::toggleMouseLock() {
-        if (IsKeyPressed(m_keyBindings.mouseLockKey)) {
+        if (GameEngine::SpacePirate::IsBindingPressed(m_keyBindings.mouseLockKey)) {
             if (IsCursorHidden()) {
                 EnableCursor();
             } else {

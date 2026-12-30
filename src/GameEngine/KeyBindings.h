@@ -8,6 +8,9 @@
 #include "raylib.h"
 
 namespace GameEngine::SpacePirate {
+    inline constexpr int MOUSE_OFFSET = 1000;
+    constexpr int Mouse(const int button) { return MOUSE_OFFSET + button; }
+
     struct KeyBindings {
         int forwardKey{KEY_W};
         int backwardKey{KEY_S};
@@ -20,6 +23,34 @@ namespace GameEngine::SpacePirate {
         // GUI
         int interactKey{MOUSE_BUTTON_LEFT};
     };
+
+    struct KeyEntry {
+        const char *name;
+        int KeyBindings::*member;
+    };
+
+    inline constexpr KeyEntry KEY_TABLE[] = {
+        {"forward", &KeyBindings::forwardKey},
+        {"backward", &KeyBindings::backwardKey},
+        {"left", &KeyBindings::leftKey},
+        {"right", &KeyBindings::rightKey},
+        {"boost", &KeyBindings::boostKey},
+        {"toggleMouse", &KeyBindings::mouseLockKey},
+        {"fire", &KeyBindings::fireKey},
+        {"interact", &KeyBindings::interactKey},
+    };
+
+    inline bool IsBindingDown(const int b) {
+        return b >= MOUSE_OFFSET ? IsMouseButtonDown(b - MOUSE_OFFSET) : IsKeyDown(b);
+    }
+
+    inline bool IsBindingPressed(const int b) {
+        return b >= MOUSE_OFFSET ? IsMouseButtonPressed(b - MOUSE_OFFSET) : IsKeyPressed(b);
+    }
+
+    inline bool IsBindingReleased(const int b) {
+        return b >= MOUSE_OFFSET ? IsMouseButtonReleased(b - MOUSE_OFFSET) : IsKeyReleased(b);
+    }
 }
 
 #endif //SPACEPIRATE_KEYBINDINGS_H
