@@ -30,11 +30,15 @@ namespace Game::SpacePirate {
 
         if (hasInput) {
             moveDir = Vector3Transform(moveDir, MatrixMultiply(MatrixRotateX(rotation.x), MatrixRotateY(rotation.y)));
+
+            const float previous = Vector3Length(m_velocity);
+            float limit = m_speed;
+            if (previous > m_speed) limit += (previous - m_speed) * std::exp(-2.0f * deltaTime);
+
             m_velocity = Vector3Add(m_velocity, Vector3Scale(moveDir, m_stats.acceleration * deltaTime));
 
-            const float speedSq = Vector3LengthSqr(m_velocity);
-            if (speedSq > m_speed * m_speed) {
-                m_velocity = Vector3Scale(Vector3Normalize(m_velocity), m_speed);
+            if (Vector3LengthSqr(m_velocity) > limit * limit) {
+                m_velocity = Vector3Scale(Vector3Normalize(m_velocity), limit);
             }
         } else {
             const float dumping = std::exp(-m_stats.drag * deltaTime);

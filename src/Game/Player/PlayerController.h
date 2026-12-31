@@ -69,6 +69,7 @@ namespace Game::SpacePirate {
         float m_modelRotationAngle = 0.0f;
         float m_forwardSign{1.0f};
         float m_actualSpeed{0.0f};
+        float m_shipBoost{1.0f};
 
         MovementController *m_movementController{nullptr};
 

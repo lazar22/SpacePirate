@@ -62,7 +62,11 @@ namespace Game::SpacePirate {
         if (IsKeyPressed(m_keyBindings.slingshotLockKey))
             m_sling.SetArmed(!m_sling.IsArmed());
         m_currentPos = Vector3Add(m_currentPos, Vector3Scale(m_gravityVelocity, deltaTime));
-        m_currentPos = Vector3Add(m_currentPos, Vector3Scale(m_heading, m_sling.GetBoost() * deltaTime));
+
+        const float targetBoost = m_movementController->getSpeed() / m_movementStats.speed;
+        m_shipBoost = Lerp(m_shipBoost, targetBoost, 1.0f - std::exp(-2.0f * deltaTime));
+        const float slingSpeed = m_sling.GetBoost() * m_shipBoost;
+        m_currentPos = Vector3Add(m_currentPos, Vector3Scale(m_heading, slingSpeed * deltaTime));
 
         if (assist.active && Vector3Length(moved) > 0.001f) {
             m_currentPos = Vector3Lerp(m_currentPos, assist.onPath, 1.0f - std::exp(-assist.pullRate * deltaTime));
