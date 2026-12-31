@@ -93,6 +93,26 @@ namespace Game::SpacePirate {
         }
     }
 
+    CelestialBodyManager *SolarSystemManager::LookedAtBody(const Vector3 point, const Vector3 look,
+                                                           const float maxRadii) const {
+        CelestialBodyManager *best = nullptr;
+        float bestScore = INFINITY;
+        for (const auto &planet: m_bodies) {
+            const Vector3 to = Vector3Subtract(planet->GetPosition(), point);
+            const float dist = Vector3Length(to), radius = planet->GetBodyRadius();
+            if (dist > radius * maxRadii) continue;
+
+            // angle between your nose and the edge of the planet
+            const float score = std::acos(Clamp(Vector3DotProduct(Vector3Normalize(to), look), -1.0f, 1.0f))
+                                - std::asin(Clamp(radius / dist, 0.0f, 1.0f));
+            if (score < bestScore) {
+                bestScore = score;
+                best = planet.get();
+            }
+        }
+        return best;
+    }
+
     bool SolarSystemManager::BeginLoad(const nlohmann::json &path) {
         loadShaders(path);
         return true;

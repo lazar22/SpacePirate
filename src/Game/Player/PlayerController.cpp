@@ -13,7 +13,9 @@
 namespace Game::SpacePirate {
     PlayerController::PlayerController(const Vector3 startPos,
                                        const nlohmann::json &ship,
-                                       const GameEngine::SpacePirate::KeyBindings &keyBindings) {
+                                       const GameEngine::SpacePirate::KeyBindings &keyBindings) : m_keyBindings{
+        keyBindings
+    } {
         loadStats(ship);
 
         m_movementController = new MovementController(m_movementStats, m_rotationStats, keyBindings);
@@ -23,23 +25,70 @@ namespace Game::SpacePirate {
     }
 
     void PlayerController::Update(const float deltaTime, const SolarSystemManager &solar_system) {
-        m_movementController->rotate(deltaTime, m_rotation);
-        m_movementController->move(deltaTime, m_currentPos, m_rotation);
-        m_movementController->boost(m_boostBar.current, m_boostBar.max, deltaTime);
-        m_movementController->toggleMouseLock();
+        const Vector3 frameStart = m_currentPos;
 
-        m_gravityVelocity = Vector3Add(m_gravityVelocity,
-                                       Vector3Scale(solar_system.GravityAt(m_currentPos), deltaTime));
+        // Autofollow: turn towards the guide line
+        const float yawBefore = m_rotation.y;
+        m_movementController->rotate(deltaTime, m_rotation);
+        if (Vector2Length(GetMouseDelta()) > 2.0f || std::fabs(m_rotation.y - yawBefore) > 0.001f) {
+            m_sling.NotifySteering();
+        }
+
+        const auto assist = m_sling.GetAssist(m_currentPos, m_heading, m_movementController->getSpeed());
+        if (assist.active) m_movementController->follow(assist.direction, assist.maxTurn, deltaTime, m_rotation);
+        if (m_sling.IsArmed()) m_movementController->grip(deltaTime, m_rotation);
+
+        // Move Player
+        const Vector3 before = m_currentPos;
+        m_movementController->move(deltaTime, m_currentPos, m_rotation);
+        const Vector3 moved = Vector3Subtract(m_currentPos, before);
+
+        if (Vector3Length(moved) > 0.001f) m_heading = Vector3Normalize(moved);
+
+        m_movementController->boost(m_boostBar.current, m_boostBar.max, deltaTime); // Applay Boost
+        m_movementController->toggleMouseLock(); // Lock/Unlock mouse cursor
+
+        // Apply Celestial Gravity
+        if (m_sling.IsArmed()) {
+            m_gravityVelocity = Vector3Scale(m_gravityVelocity, std::exp(-4.0f * deltaTime)); // fade gravity out
+        } else {
+            m_gravityVelocity = Vector3Add(m_gravityVelocity,
+                                           Vector3Scale(solar_system.GravityAt(m_currentPos), deltaTime));
+        }
         m_gravityVelocity = Vector3Scale(m_gravityVelocity, std::exp(-deltaTime));
         m_gravityVelocity = Vector3ClampValue(m_gravityVelocity, 0.0f, 300.0f); // Temp to be always escapable
 
+        // Slingshot
+        if (IsKeyPressed(m_keyBindings.slingshotLockKey))
+            m_sling.SetArmed(!m_sling.IsArmed());
         m_currentPos = Vector3Add(m_currentPos, Vector3Scale(m_gravityVelocity, deltaTime));
+        m_currentPos = Vector3Add(m_currentPos, Vector3Scale(m_heading, m_sling.GetBoost() * deltaTime));
+
+        if (assist.active && Vector3Length(moved) > 0.001f) {
+            m_currentPos = Vector3Lerp(m_currentPos, assist.onPath, 1.0f - std::exp(-assist.pullRate * deltaTime));
+        }
+
+        const Vector3 beforeHit = m_currentPos;
         solar_system.ResolveCollision(m_currentPos, m_modelSize * 0.04f, m_gravityVelocity);
+        if (Vector3Distance(beforeHit, m_currentPos) > 0.001f) m_sling.Cancel();
+
+        if (deltaTime > 0.0f) {
+            m_actualSpeed = Vector3Distance(frameStart, m_currentPos) / deltaTime;
+        }
+
+        m_sling.Update(deltaTime, m_currentPos, m_heading, m_movementStats.speed, solar_system);
+
+#if defined(_DEBUG) || !defined(NDEBUG)
+        if (IsKeyPressed(KEY_G)) m_sling.SetTier((m_sling.GetTier() + 1) % 4); // test the tiers
+#endif
 
         const Matrix look = MatrixMultiply(MatrixRotateX(m_rotation.x), MatrixRotateY(m_rotation.y));
         m_playerModel.SetTransform(MatrixMultiply(MatrixRotateZ(m_rotation.z), look));
 
-        m_camera = m_playerCam->GetCamera(m_movementController->getSpeed(), m_currentPos, look, deltaTime);
+        // Player Camera
+        const float camSpeed = std::min(m_movementController->getSpeed() + m_sling.GetBoost(),
+                                        m_movementStats.speed * 3.0f);
+        m_camera = m_playerCam->GetCamera(camSpeed, m_currentPos, look, deltaTime);
     }
 
     void PlayerController::Draw(void) const {
@@ -49,6 +98,7 @@ namespace Game::SpacePirate {
         }
 
         DrawModel(m_playerModel.GetModel(), m_currentPos, m_playerModel.GetScale(), WHITE);
+        m_sling.DrawGuide(m_modelSize * 0.4f);
     }
 
     void PlayerController::DrawUI() const {
@@ -61,8 +111,12 @@ namespace Game::SpacePirate {
         DrawRectangleV({baseX + (barWidth + offset) * 3, 50}, {barWidth, m_plasmaBar.current}, RED);
         DrawRectangleV({baseX + (barWidth + offset) * 4, 50}, {barWidth, m_shieldBar.current}, PURPLE);
 
-        const std::string speedText = "Speed: " + std::to_string(m_movementController->getSpeed());
-        DrawText(speedText.c_str(), 500, 10, 24, WHITE);
+        DrawText(TextFormat("Speed: %.0f", m_actualSpeed), 500, 10, 24, WHITE);
+
+        DrawText(TextFormat("Sling: %.0f%%  Boost: +%.0f  Guide tier: %d",
+                            m_sling.GetCharge() * 100.0f, m_sling.GetBoost(), m_sling.GetTier()),
+                 500, 40, 24, WHITE);
+        DrawText(m_sling.IsArmed() ? "SLINGSHOT ARMED (F)" : "Slingshot off (F)", 500, 70, 24, WHITE);
     }
 
     void PlayerController::loadStats(const nlohmann::json &stats) {

@@ -106,11 +106,12 @@ namespace Game::SpacePirate {
         const float blend = 1.0f - std::exp(-m_rotationStats.returnSpeed * deltaTime);
 
         if (mouseIdle) {
-            rotation.x = Lerp(rotation.x, 0.0f, blend);
+            if (!m_assisted) rotation.x = Lerp(rotation.x, 0.0f, blend);
             rotation.y -= turn * m_rotationStats.returnSpeed * deltaTime;
             rotation.z = Lerp(rotation.z, turn * m_rotationStats.maxRoll, blend);
         }
 
+        m_assisted = false;
         return true;
     }
 
@@ -126,5 +127,29 @@ namespace Game::SpacePirate {
         }
 
         return true;
+    }
+
+    void MovementController::follow(const Vector3 &direction, const float maxTurn,
+                                    const float deltaTime, Vector3 &rotation) {
+        const float step = maxTurn * deltaTime;
+        const float yawError = std::remainder(std::atan2(direction.x, direction.z) - rotation.y, 2.0f * PI);
+        const float pitch = Clamp(std::asin(Clamp(-direction.y, -1.0f, 1.0f)),
+                                  -m_rotationStats.maxPitch, m_rotationStats.maxPitch);
+
+        rotation.y += Clamp(yawError, -step, step);
+        rotation.x += Clamp(pitch - rotation.x, -step, step);
+        m_assisted = true; // stops auto-level next frame
+    }
+
+    // Turns your velocity towards the nose, keeping the same speed
+    void MovementController::grip(const float deltaTime, const Vector3 &rotation) {
+        const float speed = Vector3Length(m_velocity);
+        const Vector3 nose = Vector3Transform({0.0f, 0.0f, 1.0f},
+                                              MatrixMultiply(MatrixRotateX(rotation.x), MatrixRotateY(rotation.y)));
+        if (speed < 0.001f || Vector3DotProduct(m_velocity, nose) <= 0.0f) return;
+
+        const Vector3 current = Vector3Scale(m_velocity, 1.0f / speed);
+        const Vector3 turned = Vector3Lerp(current, nose, 1.0f - std::exp(-6.0f * deltaTime));
+        m_velocity = Vector3Scale(Vector3Normalize(turned), speed);
     }
 }

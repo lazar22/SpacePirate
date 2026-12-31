@@ -18,6 +18,7 @@ namespace GameEngine::SpacePirate {
         int rightKey{KEY_D};
         int boostKey{KEY_LEFT_SHIFT};
         int mouseLockKey{KEY_TAB};
+        int slingshotLockKey{KEY_F};
         int fireKey{MOUSE_BUTTON_LEFT};
 
         // GUI
@@ -36,6 +37,7 @@ namespace GameEngine::SpacePirate {
         {"right", &KeyBindings::rightKey},
         {"boost", &KeyBindings::boostKey},
         {"toggleMouse", &KeyBindings::mouseLockKey},
+        {"toggleSlingshot", &KeyBindings::slingshotLockKey},
         {"fire", &KeyBindings::fireKey},
         {"interact", &KeyBindings::interactKey},
     };

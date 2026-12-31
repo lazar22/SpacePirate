@@ -42,6 +42,10 @@ namespace Game::SpacePirate {
 
         float getSpeed(void) const { return m_speed; }
 
+        void follow(const Vector3 &direction, float maxTurn, float deltaTime, Vector3 &rotation);
+
+        void grip(float deltaTime, const Vector3 &rotation);
+
     private:
         Vector3 m_velocity{0.0f, 0.0f, 0.0f};
 
@@ -53,6 +57,7 @@ namespace Game::SpacePirate {
 
         bool m_wasBoosting{false};
         bool m_boostLocked{false};
+        bool m_assisted{false};
 
         PlayerMovement m_stats;
         PlayerRotation m_rotationStats;

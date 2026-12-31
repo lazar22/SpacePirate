@@ -12,6 +12,7 @@
 #include "CameraController/CameraController.h"
 #include "GameEngine/ModelLoader/ModelLoader.h"
 #include "Game/Planets/SolarSystem/SolarSystemManager.h"
+#include "SlingshotController/SlingshotController.h"
 
 namespace Game::SpacePirate {
     struct BarStat {
@@ -52,6 +53,8 @@ namespace Game::SpacePirate {
         void loadBars(const nlohmann::json &barsJson, const std::string_view key, BarStat &out);
 
     private:
+        GameEngine::SpacePirate::KeyBindings m_keyBindings;
+
         Vector3 m_camOffset = {0.0f, 2.8f, -6.9f};
         Vector3 m_currentPos;
         Vector3 m_rotation{0.0f, 0.0f, 0.0f};
@@ -64,8 +67,13 @@ namespace Game::SpacePirate {
 
         float m_modelSize = 2.0f;
         float m_modelRotationAngle = 0.0f;
+        float m_forwardSign{1.0f};
+        float m_actualSpeed{0.0f};
 
         MovementController *m_movementController{nullptr};
+
+        SlingshotController m_sling;
+        Vector3 m_heading{0.0f, 0.0f, 1.0f};
 
         PlayerMovement m_movementStats{};
         PlayerRotation m_rotationStats{};

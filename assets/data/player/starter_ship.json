@@ -2,7 +2,7 @@
   "id": "starter_ship",
   "speed_stats": {
     "speed": 500.0,
-    "acceleration": 20.0,
+    "acceleration": 200.0,
     "drag": 2.5
   },
   "boost_stats": {

@@ -34,6 +34,9 @@ namespace Game::SpacePirate {
 
         void ResolveCollision(Vector3 &pos, float radius, Vector3 &velocity) const;
 
+        CelestialBodyManager *LookedAtBody(const Vector3 point, const Vector3 look,
+                                           const float maxRadii) const;
+
 #if defined(_DEBUG) || !defined(NDEBUG)
         void GetCoordinates(const std::string &planetID, Vector3 &out) const;
 #endif
