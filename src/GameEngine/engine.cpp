@@ -235,10 +235,10 @@ namespace GameEngine::SpacePirate {
         m_menu[GameState::MainMenu] =
                 std::make_unique<Game::SpacePirate::Menu::MainMenu>(mainMenuConfig.value_or(nlohmann::json::object()));
 
-        // const auto settingsMenuConfig = LoadJsonFile("data/GUI/settingsmenu.json");
+        const auto settingsMenuConfig = LoadJsonFile("data/GUI/settingsmenu.json");
         m_menu[GameState::SettingsMenu] =
                 std::make_unique<Game::SpacePirate::Menu::SettingsMenu>(
-                    mainMenuConfig.value_or(nlohmann::json::object()));
+                    settingsMenuConfig.value_or(nlohmann::json::object()));
 
         for (auto &entry: m_menu) {
             if (entry.second == nullptr) {

@@ -17,6 +17,7 @@ namespace Game::SpacePirate::Menu {
         Settings,
         MainMenu,
         Play,
+        Continue,
         Quit
     };
 

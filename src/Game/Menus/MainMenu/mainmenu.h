@@ -7,6 +7,8 @@
 
 #include "Game/Menus/MenuInterface.h"
 
+#include <optional>
+
 namespace Game::SpacePirate::Menu {
     struct LabelInfo {
         std::string text;
@@ -28,6 +30,9 @@ namespace Game::SpacePirate::Menu {
         MenuAction Update(const GameEngine::SpacePirate::KeyBindings &keyBindings) override;
 
     private:
+        void Build(void);
+
+    private:
         using Button = GameEngine::SpacePirate::GUI::Components::Button::Button;
         using Slider = GameEngine::SpacePirate::GUI::Components::Slider::Slider;
 
@@ -38,13 +43,14 @@ namespace Game::SpacePirate::Menu {
 
         std::vector<Entry> m_buttons;
 
-        LabelInfo *label{nullptr};
+        nlohmann::json m_config;
+        int m_width{0};
+        std::optional<LabelInfo> label;
 
         std::string m_btnTexturePath;
         std::string m_btnSoundPath;
 
-        // Test
-        Slider *m_slider{nullptr};
+        bool m_canContinue{false};
     };
 }
 

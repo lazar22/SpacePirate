@@ -3,7 +3,7 @@
   "click_sound": "",
   "title": {
     "text": "Space Pirate",
-    "font_size": 40,
+    "font": 40,
     "y": 150
   },
   "buttons": [
@@ -13,7 +13,7 @@
       "y": 300
     },
     {
-      "id": "play",
+      "id": "continue",
       "text": "Continue",
       "y": 370
     },

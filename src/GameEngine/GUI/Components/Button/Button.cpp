@@ -27,19 +27,20 @@ namespace GameEngine::SpacePirate::GUI::Components::Button {
 
     void Button::Draw() const {
         const auto &theme = Theme::Get();
+        const float alpha = IsEnabled() ? 1.0f : 0.4f;
 
         if (m_style.texture && m_style.texture->id != 0) {
             const float h = m_style.texture->height / 3.0f;
             const int frame = m_hover ? (m_pressed ? 2 : 1) : 0;
             const Rectangle source{0, frame * h, static_cast<float>(m_style.texture->width), h};
-            DrawTexturePro(*m_style.texture, source, m_bounds, {0, 0}, 0.0f, theme.surface);
+            DrawTexturePro(*m_style.texture, source, m_bounds, {0, 0}, 0.0f, Fade(theme.surface, alpha));
         } else {
-            DrawRectangleRec(m_bounds, m_hover ? theme.accent : theme.surface);
+            DrawRectangleRec(m_bounds, Fade(m_hover ? theme.accent : theme.surface, alpha));
         }
 
         const int width = MeasureText(m_text.c_str(), theme.fontSize);
         DrawText(m_text.c_str(), static_cast<int>(m_bounds.x + (m_bounds.width - width) / 2),
                  static_cast<int>(m_bounds.y + (m_bounds.height - theme.fontSize) / 2),
-                 theme.fontSize, theme.buttonText);
+                 theme.fontSize, Fade(theme.buttonText, alpha));
     }
 }

@@ -1,0 +1,177 @@
+{
+  "back_text": "Go Back",
+  "tabs": [
+    {
+      "name": "Gameplay",
+      "items": [
+        {
+          "type": "dropdown",
+          "key": "difficulty",
+          "label": "Difficulty",
+          "options": [
+            "Easy",
+            "Normal",
+            "Hard"
+          ],
+          "default": "Normal"
+        },
+        {
+          "type": "checkbox",
+          "key": "screen_shake",
+          "label": "Screen shake",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "key": "show_fps",
+          "label": "Show FPS",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "Video",
+      "items": [
+        {
+          "type": "dropdown",
+          "key": "resolution",
+          "label": "Resolution",
+          "options": [
+            "1280x720",
+            "1600x900",
+            "1920x1080",
+            "2560x1440"
+          ],
+          "default": "1280x720"
+        },
+        {
+          "type": "dropdown",
+          "key": "window_mode",
+          "label": "Window mode",
+          "options": [
+            "Windowed",
+            "Borderless",
+            "Fullscreen"
+          ],
+          "default": "Windowed"
+        },
+        {
+          "type": "dropdown",
+          "key": "fps_limit",
+          "label": "FPS limit",
+          "options": [
+            "30",
+            "60",
+            "120",
+            "144",
+            "Unlimited"
+          ],
+          "default": "60"
+        },
+        {
+          "type": "checkbox",
+          "key": "vsync",
+          "label": "VSync",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "Graphics",
+      "items": [
+        {
+          "type": "dropdown",
+          "key": "texture_filter",
+          "label": "Texture filter",
+          "options": [
+            "Point",
+            "Bilinear",
+            "Trilinear"
+          ],
+          "default": "Bilinear"
+        },
+        {
+          "type": "dropdown",
+          "key": "particles",
+          "label": "Particles",
+          "options": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "default": "High"
+        },
+        {
+          "type": "checkbox",
+          "key": "anti_aliasing",
+          "label": "Anti-aliasing (restart)",
+          "default": true
+        }
+      ]
+    },
+    {
+      "name": "Audio",
+      "items": [
+        {
+          "type": "slider",
+          "key": "master_volume",
+          "label": "Master",
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.8
+        },
+        {
+          "type": "slider",
+          "key": "music_volume",
+          "label": "Music",
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.7
+        },
+        {
+          "type": "slider",
+          "key": "sfx_volume",
+          "label": "Effects",
+          "min": 0.0,
+          "max": 1.0,
+          "default": 0.8
+        }
+      ]
+    },
+    {
+      "name": "Controls",
+      "items": [
+        {
+          "type": "keybind",
+          "key": "key_up",
+          "label": "Move up",
+          "default": "W"
+        },
+        {
+          "type": "keybind",
+          "key": "key_down",
+          "label": "Move down",
+          "default": "S"
+        },
+        {
+          "type": "keybind",
+          "key": "key_left",
+          "label": "Move left",
+          "default": "A"
+        },
+        {
+          "type": "keybind",
+          "key": "key_right",
+          "label": "Move right",
+          "default": "D"
+        },
+        {
+          "type": "keybind",
+          "key": "key_shoot",
+          "label": "Shoot",
+          "default": "SPACE"
+        }
+      ]
+    }
+  ]
+}
