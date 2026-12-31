@@ -43,6 +43,10 @@ namespace Game::SpacePirate {
 
         Vector3 GetCamOffset(void) const { return m_camOffset; }
 
+        void WriteState(nlohmann::json &ship) const;
+
+        Vector3 GetPosition(void) const { return m_currentPos; }
+
 #if defined(_DEBUG) || !defined(NDEBUG)
         void Teleport(const SolarSystemManager &solar_system);
 #endif

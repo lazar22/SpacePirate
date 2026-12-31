@@ -8,12 +8,10 @@
 #include "KeyBindings.h"
 #include "Preferences.h"
 #include "Game/Menus/MenuInterface.h"
-#include "Game/Menus/MainMenu/mainmenu.h"
+#include "GameEngine/SaveSystem/SaveSystem.h"
 #include "Game/Planets/SolarSystem/SolarSystemManager.h"
-#include "JSONReader/JsonReader.h"
 
 #include "Game/Player/PlayerController.h"
-#include "ModelLoader/ModelLoader.h"
 
 namespace GameEngine::SpacePirate {
     struct Resolution {
@@ -74,9 +72,17 @@ namespace GameEngine::SpacePirate {
 
         void InitMenus(void);
 
+        bool NewGame(void);
+
+        bool ContinueGame(void);
+
+        void SaveGame(void);
+
     private:
         GameState m_state{GameState::MainMenu};
         std::vector<LoadTask> m_tasks;
+
+        SaveSystem::Slot m_save;
 
         size_t m_nextTask{0};
         bool m_running{true};

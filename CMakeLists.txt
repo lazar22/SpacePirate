@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(
         SpacePirate
-        LANGUAGES CXX
+        LANGUAGES C CXX
         DESCRIPTION "Game where you play as a space pirate"
         VERSION 0.0.0
 )
@@ -23,9 +23,17 @@ add_subdirectory("${RAYLIB_SRC_DIR}" "${CMAKE_BINARY_DIR}/raylib-build")
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(PhysFS CONFIG REQUIRED)
 
+include(FetchContent)
+FetchContent_Declare(monocypher
+        URL https://github.com/LoupVaillant/Monocypher/archive/refs/tags/4.0.2.tar.gz)
+FetchContent_MakeAvailable(monocypher)
+add_library(monocypher STATIC ${monocypher_SOURCE_DIR}/src/monocypher.c)
+target_include_directories(monocypher PUBLIC ${monocypher_SOURCE_DIR}/src)
+
 target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
 add_executable(SpacePirate ${SPACEPIRATE_SOURCES})
+
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
@@ -35,6 +43,7 @@ target_link_libraries(SpacePirate PRIVATE
         raylib
         nlohmann_json::nlohmann_json
         $<IF:$<TARGET_EXISTS:PhysFS::PhysFS>,PhysFS::PhysFS,PhysFS::PhysFS-static>
+        monocypher
 )
 
 if (WIN32)

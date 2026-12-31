@@ -123,6 +123,19 @@ namespace Game::SpacePirate {
         DrawText(m_sling.IsArmed() ? "SLINGSHOT ARMED (F)" : "Slingshot off (F)", 500, 70, 24, WHITE);
     }
 
+    void PlayerController::WriteState(nlohmann::json &ship) const {
+        const auto write = [&ship](const char *key, const BarStat &bar) {
+            ship["bars"][key]["max"] = bar.max;
+            ship["bars"][key]["current"] = bar.current;
+        };
+        write("health", m_healthBar);
+        write("fuel", m_fuelBar);
+        write("boost", m_boostBar);
+        write("plasma", m_plasmaBar);
+        write("shield", m_shieldBar);
+        ship["upgrades"]["slingshot_tier"] = m_sling.GetTier();
+    }
+
     void PlayerController::loadStats(const nlohmann::json &stats) {
         if (stats.contains("speed_stats") && stats["speed_stats"].is_object()) {
             m_movementStats.speed = stats["speed_stats"]["speed"];
@@ -147,6 +160,10 @@ namespace Game::SpacePirate {
             m_rotationStats.returnSpeed = stats["rotation_stats"]["return_speed"];
         } else {
             std::cerr << "Failed to load rotation stats from: " << stats << std::endl;
+        }
+
+        if (stats.contains("upgrades") && stats["upgrades"].is_object()) {
+            m_sling.SetTier(stats["upgrades"].value("slingshot_tier", 0));
         }
 
         if (stats.contains("bars") && stats["bars"].is_object()) {

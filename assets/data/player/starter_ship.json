@@ -40,6 +40,7 @@
   },
   "upgrades": {
     "speed_multiplier": 1,
+    "slingshot_tier": 0,
     "max_health_increase": 0,
     "max_ful_increase": 0,
     "max_plasma_increase": 0,

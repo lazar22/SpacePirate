@@ -9,7 +9,9 @@
 
 #include "raymath.h"
 #include "rlgl.h"
+#include "Game/Menus/MainMenu/mainmenu.h"
 #include "Game/Menus/SettingsMenu/settingsmenu.h"
+#include "JSONReader/JsonReader.h"
 
 namespace GameEngine::SpacePirate {
     Engine::Engine(const Preferences::Data &pref, const char *title)
@@ -53,7 +55,10 @@ namespace GameEngine::SpacePirate {
                 using Game::SpacePirate::Menu::MenuAction;
                 switch (m_menu.at(m_state)->Update(defaultKeyBindings)) {
                     case MenuAction::Play:
-                        StartLoading();
+                        if (NewGame()) StartLoading();
+                        break;
+                    case MenuAction::Continue:
+                        if (ContinueGame()) StartLoading();
                         break;
                     case MenuAction::Settings:
                         TraceLog(LOG_INFO, "Opening Settings");
@@ -90,6 +95,8 @@ namespace GameEngine::SpacePirate {
 
             if (m_state == GameState::Loading) RunNextLoadingTask();
         }
+
+        SaveGame();
     }
 
     bool Engine::loadAssets(char **argv) {
@@ -139,15 +146,19 @@ namespace GameEngine::SpacePirate {
 
         m_tasks.push_back({
             "Ship", [this] {
-                const auto ship = LoadJsonFile("data/player/starter_ship.json");
+                const std::string id = m_save.data.value("active_ship", "starter_ship");
+                auto ship = LoadJsonFile(("data/player/" + id + ".json").c_str());
                 if (!ship) {
-                    std::cerr << "Failed to load ship" << std::endl;
+                    TraceLog(LOG_ERROR, "Failed to load ship");
                     return false;
                 }
 
-                const Vector3 spawnPos = {40000.0f, 0.0f, -1000.0f};
-                player = new Game::SpacePirate::PlayerController(spawnPos, *ship, defaultKeyBindings);
+                ship->merge_patch(m_save.data.value("ships", nlohmann::json::object())
+                    .value(id, nlohmann::json::object()));
 
+                const auto p = m_save.data.at("player").at("position");
+                const Vector3 spawnPos = {p.at(0).get<float>(), p.at(1).get<float>(), p.at(2).get<float>()};
+                player = new Game::SpacePirate::PlayerController(spawnPos, *ship, defaultKeyBindings);
                 return true;
             }
         });
@@ -234,5 +245,51 @@ namespace GameEngine::SpacePirate {
                 TraceLog(LOG_ERROR, "InitMenus: Failed to create menu");
             }
         }
+    }
+
+    bool Engine::NewGame() {
+        const auto ship = LoadJsonFile("data/player/starter_ship.json");
+        if (!ship) {
+            TraceLog(LOG_ERROR, "Failed to load ship");
+            return false;
+        }
+
+        const nlohmann::json data = {
+            {"active_ship", "starter_ship"},
+            {"ships", {{"starter_ship", *ship}}},
+            {"player", {{"position", {40000.0f, 0.0f, -1000.0f}}}}
+        };
+
+        auto slot = SaveSystem::CreateNew(data);
+        if (!slot) {
+            TraceLog(LOG_ERROR, "Failed to create new save");
+            return false;
+        }
+
+        m_save = std::move(*slot);
+        return true;
+    }
+
+    bool Engine::ContinueGame() {
+        auto slot = SaveSystem::LoadLatest();
+        if (!slot) {
+            TraceLog(LOG_ERROR, "Failed to load save");
+            return false;
+        }
+
+        m_save = std::move(*slot);
+        return true;
+    }
+
+    void Engine::SaveGame() {
+        if (!player || m_state != GameState::Playing) return;
+
+        const std::string id = m_save.data.value("active_ship", "starter_ship");
+        player->WriteState(m_save.data["ships"][id]);
+
+        const Vector3 p = player->GetPosition();
+        m_save.data["player"]["position"] = {p.x, p.y, p.z};
+
+        SaveSystem::Write(m_save.path, m_save.data);
     }
 }
