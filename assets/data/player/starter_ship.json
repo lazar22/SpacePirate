@@ -39,14 +39,34 @@
     }
   },
   "upgrades": {
-    "speed_multiplier": 1,
-    "slingshot_tier": 0,
-    "max_health_increase": 0,
-    "max_ful_increase": 0,
-    "max_plasma_increase": 0,
-    "max_shield_increase": 0,
-    "max_speed_increase": 0,
-    "max_acceleration_increase": 0
+    "slingshot": {
+      "level": 0,
+      "max": 1
+    },
+    "speed": {
+      "level": 0,
+      "max": 5
+    },
+    "acceleration": {
+      "level": 0,
+      "max": 4
+    },
+    "health": {
+      "level": 0,
+      "max": 3
+    },
+    "fuel": {
+      "level": 0,
+      "max": 3
+    },
+    "plasma": {
+      "level": 0,
+      "max": 0
+    },
+    "shield": {
+      "level": 0,
+      "max": 2
+    }
   },
   "player_model_path": "models/player/starterShip/starter_ship.gltf",
   "model_size": 2.0,

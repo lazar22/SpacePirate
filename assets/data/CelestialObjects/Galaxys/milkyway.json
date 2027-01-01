@@ -12,7 +12,7 @@
       60
     ],
     "glow_size": 12000,
-    "ambient": 0.03
+    "ambient": 0.08
   },
   "planets_positions": [
     {
@@ -113,5 +113,16 @@
         "start_angle": 20
       }
     }
-  ]
+  ],
+  "space_station": {
+    "id": "space_station",
+    "parent": "earth",
+    "position": {
+      "x": 0,
+      "y": 1200,
+      "z": -1200
+    },
+    "size": 500,
+    "model": "models/stations/Station1/station.gltf"
+  }
 }

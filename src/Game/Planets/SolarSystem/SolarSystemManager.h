@@ -37,9 +37,7 @@ namespace Game::SpacePirate {
         CelestialBodyManager *LookedAtBody(const Vector3 point, const Vector3 look,
                                            const float maxRadii) const;
 
-#if defined(_DEBUG) || !defined(NDEBUG)
-        void GetCoordinates(const std::string &planetID, Vector3 &out) const;
-#endif
+        bool GetCoordinates(const std::string &planetID, Vector3 &out) const;
 
     private:
         void loadShaders(const nlohmann::json &shaders);

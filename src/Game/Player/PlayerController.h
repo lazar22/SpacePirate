@@ -47,6 +47,15 @@ namespace Game::SpacePirate {
 
         Vector3 GetPosition(void) const { return m_currentPos; }
 
+        void ApplyUpgrades(const nlohmann::json &catalog, bool justBought = false);
+
+        nlohmann::json &Upgrades() { return m_upgrades; }
+
+        void SetNearStation(const bool near) { m_nearStation = near; }
+
+        void SetCarry(const Vector3 &delta) { m_carry = delta; }
+
+
 #if defined(_DEBUG) || !defined(NDEBUG)
         void Teleport(const SolarSystemManager &solar_system);
 #endif
@@ -59,10 +68,13 @@ namespace Game::SpacePirate {
     private:
         GameEngine::SpacePirate::KeyBindings m_keyBindings;
 
+        nlohmann::json m_upgrades = nlohmann::json::object();
+
         Vector3 m_camOffset = {0.0f, 2.8f, -6.9f};
         Vector3 m_currentPos;
         Vector3 m_rotation{0.0f, 0.0f, 0.0f};
         Vector3 m_gravityVelocity{0.0f, 0.0f, 0.0f};
+        Vector3 m_carry{};
 
         CameraController *m_playerCam;
         Camera3D m_camera;
@@ -74,6 +86,8 @@ namespace Game::SpacePirate {
         float m_forwardSign{1.0f};
         float m_actualSpeed{0.0f};
         float m_shipBoost{1.0f};
+        float m_FOV{60.0f};
+        float m_baseMax[5]{};
 
         MovementController *m_movementController{nullptr};
 
@@ -81,6 +95,8 @@ namespace Game::SpacePirate {
         Vector3 m_heading{0.0f, 0.0f, 1.0f};
 
         PlayerMovement m_movementStats{};
+        PlayerMovement m_baseStats{};
+
         PlayerRotation m_rotationStats{};
 
         BarStat m_healthBar{100.0f};
@@ -89,7 +105,7 @@ namespace Game::SpacePirate {
         BarStat m_plasmaBar{100.0f};
         BarStat m_shieldBar{100.0f};
 
-        float m_FOV{60.0f};
+        bool m_nearStation = false;
     };
 }
 

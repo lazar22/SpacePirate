@@ -23,6 +23,10 @@ namespace GameEngine::SpacePirate {
 
         // GUI
         int interactKey{MOUSE_BUTTON_LEFT};
+        int upgradeStore{KEY_F};
+        int shipStore{KEY_E};
+        int stationGuild{KEY_Q};
+        int exit{KEY_ESCAPE};
     };
 
     struct KeyEntry {
@@ -40,6 +44,10 @@ namespace GameEngine::SpacePirate {
         {"toggleSlingshot", &KeyBindings::slingshotLockKey},
         {"fire", &KeyBindings::fireKey},
         {"interact", &KeyBindings::interactKey},
+        {"stationUpgradeStore", &KeyBindings::upgradeStore},
+        {"stationShipStore", &KeyBindings::shipStore},
+        {"stationGuild", &KeyBindings::stationGuild},
+        {"exit", &KeyBindings::exit},
     };
 
     inline bool IsBindingDown(const int b) {

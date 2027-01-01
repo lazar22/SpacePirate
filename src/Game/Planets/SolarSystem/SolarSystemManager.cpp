@@ -175,14 +175,14 @@ namespace Game::SpacePirate {
         UnloadImage(img);
     }
 
-#if defined(_DEBUG) || !defined(NDEBUG)
-    void SolarSystemManager::GetCoordinates(const std::string &planetID, Vector3 &out) const {
+    bool SolarSystemManager::GetCoordinates(const std::string &planetID, Vector3 &out) const {
         for (auto &planet: m_bodies) {
             if (planet->GetID() == planetID) {
                 out = planet->GetPosition();
-                return;
+                return true;
             }
         }
+
+        return false;
     }
-#endif
 }

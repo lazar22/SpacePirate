@@ -8,10 +8,11 @@
 #include "KeyBindings.h"
 #include "Preferences.h"
 #include "Game/Menus/MenuInterface.h"
+#include "Game/Menus/StationMenu/StationMenu.h"
 #include "GameEngine/SaveSystem/SaveSystem.h"
 #include "Game/Planets/SolarSystem/SolarSystemManager.h"
-
 #include "Game/Player/PlayerController.h"
+#include "Game/SpaceStation/SpaceStation.h"
 
 namespace GameEngine::SpacePirate {
     struct Resolution {
@@ -85,7 +86,9 @@ namespace GameEngine::SpacePirate {
         SaveSystem::Slot m_save;
 
         size_t m_nextTask{0};
+        
         bool m_running{true};
+        bool showFPS{true};
 
         const KeyBindings defaultKeyBindings;
         Game::SpacePirate::PlayerController *player{nullptr};
@@ -94,7 +97,11 @@ namespace GameEngine::SpacePirate {
 
         std::unordered_map<GameState, std::unique_ptr<Game::SpacePirate::Menu::MenuInterface> > m_menu;
 
-        bool showFPS{true};
+        std::unique_ptr<Game::SpacePirate::SpaceStation> m_station;
+        std::unique_ptr<Game::SpacePirate::StationMenu> m_stationMenu;
+        nlohmann::json m_upgradeCatalog;
+
+        int m_credits = 0;
     };
 }
 

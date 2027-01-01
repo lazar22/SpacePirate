@@ -25,6 +25,13 @@ namespace Game::SpacePirate {
     }
 
     void PlayerController::Update(const float deltaTime, const SolarSystemManager &solar_system) {
+        const bool docked = m_nearStation
+                            && !GameEngine::SpacePirate::IsBindingDown(m_keyBindings.forwardKey)
+                            && !GameEngine::SpacePirate::IsBindingDown(m_keyBindings.backwardKey);
+        if (docked) {
+            m_currentPos = Vector3Add(m_currentPos, m_carry);
+            m_gravityVelocity = {};
+        }
         const Vector3 frameStart = m_currentPos;
 
         // Autofollow: turn towards the guide line
@@ -51,7 +58,7 @@ namespace Game::SpacePirate {
         // Apply Celestial Gravity
         if (m_sling.IsArmed()) {
             m_gravityVelocity = Vector3Scale(m_gravityVelocity, std::exp(-4.0f * deltaTime)); // fade gravity out
-        } else {
+        } else if (!docked) {
             m_gravityVelocity = Vector3Add(m_gravityVelocity,
                                            Vector3Scale(solar_system.GravityAt(m_currentPos), deltaTime));
         }
@@ -59,7 +66,7 @@ namespace Game::SpacePirate {
         m_gravityVelocity = Vector3ClampValue(m_gravityVelocity, 0.0f, 300.0f); // Temp to be always escapable
 
         // Slingshot
-        if (IsKeyPressed(m_keyBindings.slingshotLockKey))
+        if (!m_nearStation && GameEngine::SpacePirate::IsBindingPressed(m_keyBindings.slingshotLockKey))
             m_sling.SetArmed(!m_sling.IsArmed());
         m_currentPos = Vector3Add(m_currentPos, Vector3Scale(m_gravityVelocity, deltaTime));
 
@@ -125,7 +132,6 @@ namespace Game::SpacePirate {
 
     void PlayerController::WriteState(nlohmann::json &ship) const {
         const auto write = [&ship](const char *key, const BarStat &bar) {
-            ship["bars"][key]["max"] = bar.max;
             ship["bars"][key]["current"] = bar.current;
         };
         write("health", m_healthBar);
@@ -133,7 +139,35 @@ namespace Game::SpacePirate {
         write("boost", m_boostBar);
         write("plasma", m_plasmaBar);
         write("shield", m_shieldBar);
-        ship["upgrades"]["slingshot_tier"] = m_sling.GetTier();
+
+        for (const auto &[id, state]: m_upgrades.items())
+            if (state.is_object()) ship["upgrades"][id]["level"] = state.value("level", 0);
+    }
+
+    void PlayerController::ApplyUpgrades(const nlohmann::json &catalog, const bool justBought) {
+        const auto bonus = [&](const std::string &id) {
+            for (const auto &u: catalog) {
+                if (u.at("id") != id) continue;
+                const auto s = m_upgrades.value(id, nlohmann::json::object());
+                return std::min(s.value("level", 0), s.value("max", 0)) * u.value("per_level", 0.0f);
+            }
+            return 0.0f;
+        };
+
+        m_movementStats = m_baseStats;
+        m_movementStats.speed += bonus("speed");
+        m_movementStats.boost_speed += bonus("speed");
+        m_movementStats.acceleration += bonus("acceleration");
+        m_movementController->SetStats(m_movementStats);
+        m_sling.SetTier(static_cast<int>(bonus("slingshot")));
+
+        BarStat *bars[] = {&m_healthBar, &m_fuelBar, &m_boostBar, &m_plasmaBar, &m_shieldBar};
+        const char *ids[] = {"health", "fuel", "boost", "plasma", "shield"};
+        for (int i = 0; i < 5; i++) {
+            const float max = m_baseMax[i] + bonus(ids[i]);
+            if (justBought) bars[i]->current += max - bars[i]->max;
+            bars[i]->max = max;
+        }
     }
 
     void PlayerController::loadStats(const nlohmann::json &stats) {
@@ -162,9 +196,7 @@ namespace Game::SpacePirate {
             std::cerr << "Failed to load rotation stats from: " << stats << std::endl;
         }
 
-        if (stats.contains("upgrades") && stats["upgrades"].is_object()) {
-            m_sling.SetTier(stats["upgrades"].value("slingshot_tier", 0));
-        }
+        m_upgrades = stats.value("upgrades", nlohmann::json::object());
 
         if (stats.contains("bars") && stats["bars"].is_object()) {
             const auto &bars = stats["bars"];
@@ -177,6 +209,10 @@ namespace Game::SpacePirate {
 
         m_modelSize = stats.value("model_size", 2.0f);
         m_playerModel.Load3DModel(stats["player_model_path"], m_modelSize);
+
+        m_baseStats = m_movementStats;
+        const BarStat *bars[] = {&m_healthBar, &m_fuelBar, &m_boostBar, &m_plasmaBar, &m_shieldBar};
+        for (int i = 0; i < 5; i++) m_baseMax[i] = bars[i]->max;
     }
 
     void PlayerController::loadBars(const nlohmann::json &barsJson, const std::string_view key, BarStat &out) {

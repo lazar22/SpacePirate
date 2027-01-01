@@ -30,6 +30,7 @@ namespace GameEngine::SpacePirate {
             exit(1);
         }
 
+        SetExitKey(KEY_NULL); // Esc closes menus, not the game
         InitAudioDevice();
         SetMasterVolume(pref.volume);
         SetTargetFPS(pref.windowFPSLock);
@@ -42,7 +43,10 @@ namespace GameEngine::SpacePirate {
             delete player;
         }
 
-        m_menu.clear();;
+        // Free GPU resources before the window closes
+        m_station.reset();
+        m_stationMenu.reset();
+        m_menu.clear();
 
         CloseAudioDevice();
         CloseWindow();
@@ -118,12 +122,25 @@ namespace GameEngine::SpacePirate {
     void Engine::Draw() {
         const float dt = std::min(GetFrameTime(), 0.05f);
 
-        SolarSystem.Update(dt);
-        player->Update(dt, SolarSystem);
+        m_station->Update(SolarSystem);
+        const bool nearStation = m_station->InRange(player->GetPosition());
+        player->SetNearStation(nearStation);
+        player->SetCarry(m_station->Delta());
+
+        if (m_stationMenu->Update(nearStation, player->Upgrades(), m_credits, defaultKeyBindings)) {
+            player->ApplyUpgrades(m_upgradeCatalog, true);
+        }
+
+        // The game is paused while a station menu is open
+        if (!m_stationMenu->IsOpen()) {
+            SolarSystem.Update(dt);
+            player->Update(dt, SolarSystem);
+        }
 
         BeginMode3D(player->GetCamera());
 
         player->Draw();
+        m_station->Draw();
         SolarSystem.Draw(player->GetCamera());
 
 #if (DEBUG)
@@ -135,6 +152,7 @@ namespace GameEngine::SpacePirate {
     void Engine::DrawUI() {
         DrawFPS(10, 10);
         player->DrawUI();
+        m_stationMenu->Draw(player->Upgrades(), m_credits, defaultKeyBindings);
     }
 
     void Engine::DrawFPS(const int x, const int y) {
@@ -148,8 +166,9 @@ namespace GameEngine::SpacePirate {
             "Ship", [this] {
                 const std::string id = m_save.data.value("active_ship", "starter_ship");
                 auto ship = LoadJsonFile(("data/player/" + id + ".json").c_str());
-                if (!ship) {
-                    TraceLog(LOG_ERROR, "Failed to load ship");
+                const auto catalog = LoadJsonFile("data/player/upgrades.json");
+                if (!ship || !catalog) {
+                    TraceLog(LOG_ERROR, "Failed to load ship or upgrades");
                     return false;
                 }
 
@@ -159,6 +178,11 @@ namespace GameEngine::SpacePirate {
                 const auto p = m_save.data.at("player").at("position");
                 const Vector3 spawnPos = {p.at(0).get<float>(), p.at(1).get<float>(), p.at(2).get<float>()};
                 player = new Game::SpacePirate::PlayerController(spawnPos, *ship, defaultKeyBindings);
+
+                m_upgradeCatalog = *catalog;
+                player->ApplyUpgrades(m_upgradeCatalog);
+                m_stationMenu = std::make_unique<Game::SpacePirate::StationMenu>(m_upgradeCatalog);
+                m_credits = m_save.data.at("player").value("credits", 5000);
                 return true;
             }
         });
@@ -182,6 +206,14 @@ namespace GameEngine::SpacePirate {
                 [this, entry] { return SolarSystem.LoadBody(entry); }
             });
         }
+
+        m_tasks.push_back({
+            "Space Station", [this, data = *system] {
+                m_station = std::make_unique<Game::SpacePirate::SpaceStation>();
+                m_station->Load(data.value("space_station", nlohmann::json::object()));
+                return true;
+            }
+        });
     }
 
 
@@ -248,16 +280,11 @@ namespace GameEngine::SpacePirate {
     }
 
     bool Engine::NewGame() {
-        const auto ship = LoadJsonFile("data/player/starter_ship.json");
-        if (!ship) {
-            TraceLog(LOG_ERROR, "Failed to load ship");
-            return false;
-        }
-
+        // "ships" holds only what changes during play, so edits to the ship files still apply
         const nlohmann::json data = {
             {"active_ship", "starter_ship"},
-            {"ships", {{"starter_ship", *ship}}},
-            {"player", {{"position", {40000.0f, 0.0f, -1000.0f}}}}
+            {"ships", nlohmann::json::object()},
+            {"player", {{"position", {40000.0f, 0.0f, -1000.0f}}, {"credits", 5000}}}
         };
 
         auto slot = SaveSystem::CreateNew(data);
@@ -289,6 +316,7 @@ namespace GameEngine::SpacePirate {
 
         const Vector3 p = player->GetPosition();
         m_save.data["player"]["position"] = {p.x, p.y, p.z};
+        m_save.data["player"]["credits"] = m_credits;
 
         SaveSystem::Write(m_save.path, m_save.data);
     }

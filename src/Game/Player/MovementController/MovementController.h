@@ -46,6 +46,11 @@ namespace Game::SpacePirate {
 
         void grip(float deltaTime, const Vector3 &rotation);
 
+        void SetStats(const PlayerMovement &s) {
+            m_stats = s;
+            m_speed = s.speed;
+        }
+
     private:
         Vector3 m_velocity{0.0f, 0.0f, 0.0f};
 

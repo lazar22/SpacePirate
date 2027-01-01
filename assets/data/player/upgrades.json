@@ -1,0 +1,82 @@
+[
+  {
+    "id": "slingshot",
+    "name": "Slingshot",
+    "icon": "textures/upgrades/slingshot.png",
+    "per_level": 1,
+    "costs": [
+      500,
+      1000,
+      2000
+    ]
+  },
+  {
+    "id": "speed",
+    "name": "Speed",
+    "icon": "textures/upgrades/speed.png",
+    "per_level": 40,
+    "costs": [
+      250,
+      400,
+      600,
+      900,
+      1300
+    ]
+  },
+  {
+    "id": "acceleration",
+    "name": "Acceleration",
+    "icon": "textures/upgrades/acceleration.png",
+    "per_level": 25,
+    "costs": [
+      200,
+      350,
+      550,
+      800
+    ]
+  },
+  {
+    "id": "health",
+    "name": "Health",
+    "icon": "textures/upgrades/health.png",
+    "per_level": 20,
+    "costs": [
+      300,
+      500,
+      800
+    ]
+  },
+  {
+    "id": "fuel",
+    "name": "Fuel",
+    "icon": "textures/upgrades/fuel.png",
+    "per_level": 20,
+    "costs": [
+      200,
+      300,
+      450
+    ]
+  },
+  {
+    "id": "plasma",
+    "name": "Plasma",
+    "icon": "textures/upgrades/plasma.png",
+    "per_level": 20,
+    "costs": [
+      300,
+      500,
+      800
+    ]
+  },
+  {
+    "id": "shield",
+    "name": "Shield",
+    "icon": "textures/upgrades/shield.png",
+    "per_level": 20,
+    "costs": [
+      300,
+      500,
+      800
+    ]
+  }
+]
