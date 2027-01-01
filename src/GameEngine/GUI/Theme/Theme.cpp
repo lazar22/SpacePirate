@@ -31,6 +31,13 @@ namespace GameEngine::SpacePirate::GUI::Theme {
         ReadColor(*json, "surface", s_theme.surface);
         ReadColor(*json, "accent", s_theme.accent);
         ReadColor(*json, "button_text", s_theme.buttonText);
+        ReadColor(*json, "panel_text", s_theme.panelText);
+        ReadColor(*json, "pip_empty", s_theme.pipEmpty);
+        ReadColor(*json, "pip_outline", s_theme.pipOutline);
+        ReadColor(*json, "overlay", s_theme.overlay);
+        ReadColor(*json, "prompt_background", s_theme.promptBackground);
+        ReadColor(*json, "prompt_text", s_theme.promptText);
+        
         s_theme.fontSize = json->value("font_size", s_theme.fontSize);
     }
 

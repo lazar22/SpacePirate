@@ -139,7 +139,6 @@ namespace Game::SpacePirate {
         for (size_t i = 0; i < m_buttons.size(); i++) {
             if (m_buttons[i].IsEnabled() && m_buttons[i].Update(keys)) clicked = static_cast<int>(i);
         }
-
         SetMouseCursor(std::any_of(m_buttons.begin(), m_buttons.end(),
                                    [](auto &b) { return b.IsEnabled() && b.IsHovered(); })
                            ? MOUSE_CURSOR_POINTING_HAND
@@ -148,6 +147,7 @@ namespace Game::SpacePirate {
         if (clicked < 0) return false;
 
         if (m_screen == Screen::Dialog || clicked == 0) {
+            // OK or X
             Close();
             return false;
         }
@@ -155,13 +155,14 @@ namespace Game::SpacePirate {
         const Row row = Rows(m_catalog, upgrades).at(clicked - 1);
         credits -= row.cost;
         upgrades[row.id]["level"] = row.level + 1;
-        Build(upgrades, credits);
+        Build(upgrades, credits); // new prices and disabled states
         return true;
     }
 
     void StationMenu::Draw(const nlohmann::json &upgrades, const int credits,
                            const KeyBindings &bindings) const {
         const auto &theme = Theme::Get();
+        const int font = static_cast<int>(theme.fontSize);
 
         if (m_screen == Screen::None) {
             if (!m_inRange) return;
@@ -170,32 +171,32 @@ namespace Game::SpacePirate {
             float x = GetScreenWidth() / 2.0f - 240;
             const float y = GetScreenHeight() - 90.0f;
             for (int i = 0; i < 3; i++, x += 170) {
-                DrawRectangleRounded({x, y, 150, 44}, 1.0f, 12, Fade(BLACK, 0.7f));
-                DrawCircle(x + 22, y + 22, 16, RAYWHITE);
+                DrawRectangleRounded({x, y, 150, 44}, 1.0f, 12, Fade(theme.promptBackground, 0.7f));
+                DrawCircle(x + 22, y + 22, 16, theme.promptText);
                 const char *name = keys[i] >= MOUSE_OFFSET
                                        ? TextFormat("M%d", keys[i] - MOUSE_OFFSET + 1)
                                        : keys[i] > 32 && keys[i] < 127
                                              ? TextFormat("%c", keys[i])
                                              : "?";
-                CenterText(name, {x + 6, y + 6, 32, 32}, 20, BLACK);
-                DrawText(labels[i], x + 48, y + 12, 20, RAYWHITE);
+                CenterText(name, {x + 6, y + 6, 32, 32}, font, theme.promptBackground);
+                DrawText(labels[i], x + 48, y + (44 - font) / 2, font, theme.promptText);
             }
             return;
         }
 
-        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
+        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(theme.overlay, 0.5f));
 
         if (m_screen == Screen::Dialog) {
             const Rectangle box{GetScreenWidth() / 2.0f - 200, GetScreenHeight() / 2.0f - 80, 400, 160};
             DrawRectangleRounded(box, 0.2f, 12, theme.surface);
-            CenterText(m_message.c_str(), {box.x, box.y + 20, box.width, 40}, 24, theme.text);
+            CenterText(m_message.c_str(), {box.x, box.y + 20, box.width, 40}, font + 4, theme.panelText);
             for (const auto &button: m_buttons) button.Draw();
             return;
         }
 
         const Rectangle p = Panel();
         DrawRectangleRounded(p, 0.15f, 16, theme.surface);
-        DrawText(TextFormat("Upgrades    $%d", credits), p.x + 30, p.y + 25, 26, theme.text);
+        DrawText(TextFormat("Upgrades    $%d", credits), p.x + 30, p.y + 25, font + 6, theme.panelText);
 
         const auto rows = Rows(m_catalog, upgrades);
         const float h = RowHeight(rows.size());
@@ -211,17 +212,17 @@ namespace Game::SpacePirate {
                                {square.x + 6, square.y + 6, square.width - 12, square.height - 12},
                                {0, 0}, 0.0f, WHITE);
             } else {
-                CenterText(row.name.c_str(), square, 18, theme.text);
+                CenterText(row.name.c_str(), square, font - 2, theme.panelText);
             }
 
             const float start = square.x + square.width + 25;
-            const float space = p.x + p.width - 205 - start;
+            const float space = p.x + p.width - 205 - start; // up to the Buy button
             const float width = std::min(28.0f, space / (row.max * 1.5f));
             const float gap = (space - width * row.max) / (row.max + 1);
             for (int n = 0; n < row.max; n++) {
                 const Rectangle pip{start + gap + n * (width + gap), square.y, width, square.height};
-                DrawRectangleRounded(pip, 0.5f, 8, n < row.level ? BLUE : WHITE);
-                DrawRectangleRoundedLines(pip, 0.5f, 8, DARKGRAY);
+                DrawRectangleRounded(pip, 0.5f, 8, n < row.level ? theme.accent : theme.pipEmpty);
+                DrawRectangleRoundedLines(pip, 0.5f, 8, theme.pipOutline);
             }
         }
         for (const auto &button: m_buttons) button.Draw();

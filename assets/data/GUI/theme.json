@@ -19,5 +19,35 @@
     0,
     0
   ],
+  "panel_text": [
+    25,
+    25,
+    25
+  ],
+  "pip_empty": [
+    255,
+    255,
+    255
+  ],
+  "pip_outline": [
+    80,
+    80,
+    80
+  ],
+  "overlay": [
+    0,
+    0,
+    0
+  ],
+  "prompt_background": [
+    0,
+    0,
+    0
+  ],
+  "prompt_text": [
+    245,
+    245,
+    245
+  ],
   "font_size": 20
 }

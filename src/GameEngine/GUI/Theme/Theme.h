@@ -12,6 +12,13 @@ namespace GameEngine::SpacePirate::GUI::Theme {
         Color surface{WHITE};
         Color accent{SKYBLUE};
         Color buttonText{BLACK};
+        Color panelText{25, 25, 25, 255};
+        Color pipEmpty{255, 255, 255, 255};
+        Color pipOutline{80, 80, 80, 255};
+        Color overlay{0, 0, 0, 255};
+        Color promptBackground{0, 0, 0, 255};
+        Color promptText{245, 245, 245, 255};
+        
         int fontSize{20};
     };
 
