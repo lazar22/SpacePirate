@@ -1,4 +1,6 @@
-#pragma once
+#ifndef SPACEPIRATE_STATIONMENU_H
+#define SPACEPIRATE_STATIONMENU_H
+
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -50,8 +52,11 @@ namespace Game::SpacePirate {
 
         int m_width = 0;
         int m_height = 0;
+        float m_scroll = 0.0f;
 
         bool m_inRange = false;
         bool m_restoreLock = false;
     };
 }
+
+#endif

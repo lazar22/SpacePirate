@@ -19,6 +19,80 @@ namespace Game::SpacePirate {
         return m_orbitSpeed * 2.0f * PI / (3600.0f * std::pow(orbitRadius / 40000.0f, 1.5f));
     }
 
+    AsteroidBeltManager::Shape AsteroidBeltManager::BuildShape(const Model &model, const Vector3 mid,
+                                                               const float norm) {
+        Shape shape;
+
+        // Keep the farthest vertex in every direction bucket
+        for (int m = 0; m < model.meshCount; ++m) {
+            const Mesh &mesh = model.meshes[m];
+            for (int v = 0; v < mesh.vertexCount; ++v) {
+                const Vector3 raw{mesh.vertices[v * 3], mesh.vertices[v * 3 + 1], mesh.vertices[v * 3 + 2]};
+                const Vector3 p = Vector3Scale(Vector3Subtract(raw, mid), norm);
+                const float len = Vector3Length(p);
+                if (len < 0.0001f) continue;
+
+                const int lat = std::min(static_cast<int>(std::acos(Clamp(p.y / len, -1.0f, 1.0f)) / PI * LAT),
+                                         LAT - 1);
+                const int lon = static_cast<int>((std::atan2(p.z, p.x) + PI) / (2.0f * PI) * LON) % LON;
+                float &cell = shape.radius[lat * LON + lon];
+                cell = std::max(cell, len);
+                shape.max = std::max(shape.max, len);
+            }
+        }
+
+        if (shape.max <= 0.0f) {
+            shape.radius.fill(1.0f);
+            shape.max = 1.0f;
+            return shape;
+        }
+
+        // Fill empty buckets (low poly models) from their neighbours
+        bool missing = true;
+        while (missing) {
+            missing = false;
+            const auto previous = shape.radius;
+            for (int lat = 0; lat < LAT; ++lat) {
+                for (int lon = 0; lon < LON; ++lon) {
+                    if (previous[lat * LON + lon] > 0.0f) continue;
+
+                    const float around[] = {
+                        previous[std::max(lat - 1, 0) * LON + lon],
+                        previous[std::min(lat + 1, LAT - 1) * LON + lon],
+                        previous[lat * LON + (lon + 1) % LON],
+                        previous[lat * LON + (lon + LON - 1) % LON]
+                    };
+                    float sum = 0.0f;
+                    int found = 0;
+                    for (const float value: around) {
+                        if (value > 0.0f) {
+                            sum += value;
+                            ++found;
+                        }
+                    }
+                    if (found > 0) shape.radius[lat * LON + lon] = sum / found;
+                    else missing = true;
+                }
+            }
+        }
+        return shape;
+    }
+
+    float AsteroidBeltManager::Shape::At(const Vector3 dir) const {
+        // Blend the four nearest buckets so the surface has no steps
+        const float y = std::acos(Clamp(dir.y, -1.0f, 1.0f)) / PI * LAT - 0.5f;
+        const float x = (std::atan2(dir.z, dir.x) + PI) / (2.0f * PI) * LON - 0.5f;
+        const int y0 = static_cast<int>(std::floor(y)), x0 = static_cast<int>(std::floor(x));
+
+        const auto cell = [this](const int lat, const int lon) {
+            return radius[std::clamp(lat, 0, LAT - 1) * LON + (lon + LON) % LON];
+        };
+
+        const float top = Lerp(cell(y0, x0), cell(y0, x0 + 1), x - x0);
+        const float bottom = Lerp(cell(y0 + 1, x0), cell(y0 + 1, x0 + 1), x - x0);
+        return Lerp(top, bottom, y - y0);
+    }
+
     bool AsteroidBeltManager::Load(const nlohmann::json &data, const Shader &shader) {
         m_parentID = data.value("parent", "sun");
         const auto c = data.value("color", std::vector<int>{150, 140, 125});
@@ -37,6 +111,7 @@ namespace Game::SpacePirate {
             model.transform = MatrixMultiply(MatrixTranslate(-mid.x, -mid.y, -mid.z),
                                              MatrixScale(norm, norm, norm));
             for (int i = 0; i < model.materialCount; ++i) model.materials[i].shader = shader;
+            m_shapes.push_back(BuildShape(model, mid, norm));
             m_models.push_back(model);
         }
         if (m_models.empty()) return false;
@@ -99,18 +174,20 @@ namespace Game::SpacePirate {
         }
     }
 
-    AsteroidHit AsteroidBeltManager::ResolveCollision(Vector3 center, float time, Vector3 &pos, float radius,
-                                                      Vector3 &velocity, Vector3 shipVelocity) const {
+    AsteroidHit AsteroidBeltManager::ResolveCollision(const Vector3 center, const float time, Vector3 &pos,
+                                                      const float radius, Vector3 &velocity,
+                                                      const Vector3 shipVelocity) const {
         const float shipOrbit = std::hypot(pos.x - center.x, pos.z - center.z);
-        const float margin = m_maxSize + radius;
+        const float margin = m_maxSize * 1.75f + radius; // 1.75 covers the corners of the model's box
         if (shipOrbit < m_inner - margin || shipOrbit > m_outer + margin) return {}; // not in the belt
 
         AsteroidHit strongest{};
         for (const auto &r: m_rocks) {
-            const float minDist = r.size * 0.8f + radius;
+            const Shape &shape = m_shapes[r.type];
+            const float reach = r.size * shape.max + radius;
 
-            if (std::fabs(pos.y - center.y - r.height) > minDist) continue;
-            if (std::fabs(shipOrbit - r.radius) > minDist) continue;
+            if (std::fabs(pos.y - center.y - r.height) > reach) continue;
+            if (std::fabs(shipOrbit - r.radius) > reach) continue;
 
             const float w = angularSpeed(r.radius);
             const float a = r.angle + w * time;
@@ -119,9 +196,15 @@ namespace Game::SpacePirate {
                 center.z - r.radius * std::sin(a)
             };
             const Vector3 away = Vector3Subtract(pos, p);
-            if (Vector3Length(away) >= minDist) continue;
+            const float dist = Vector3Length(away);
+            if (dist >= reach || dist < 0.001f) continue;
 
-            const Vector3 n = Vector3Normalize(away);
+            // Undo the rock's rotation to find which side of the model we are on
+            const Vector3 n = Vector3Scale(away, 1.0f / dist);
+            const Vector3 local = Vector3RotateByAxisAngle(n, r.axis, -r.spin * DEG2RAD);
+            const float minDist = r.size * shape.At(local) + radius;
+            if (dist >= minDist) continue;
+
             pos = Vector3Add(p, Vector3Scale(n, minDist));
 
             const Vector3 rockVel{-r.radius * w * std::sin(a), 0.0f, -r.radius * w * std::cos(a)};

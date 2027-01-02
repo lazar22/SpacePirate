@@ -12,6 +12,9 @@ namespace Game::SpacePirate {
     namespace {
         using Button = Components::Button::Button;
 
+        constexpr float ROW_HEIGHT = 90.0f;
+        constexpr float SCROLL_STEP = 45.0f;
+
         struct Row {
             std::string id, name, icon;
             int level, max, cost;
@@ -40,17 +43,22 @@ namespace Game::SpacePirate {
             return {(GetScreenWidth() - w) / 2, (GetScreenHeight() - h) / 2, w, h};
         }
 
-        float RowHeight(const size_t count) {
-            return std::min(90.0f, (Panel().height - 100) / std::max<size_t>(count, 1));
+        // The scrollable area under the title
+        Rectangle ListView() {
+            const Rectangle p = Panel();
+            return {p.x, p.y + 70, p.width, p.height - 90};
         }
 
-        Button BuyButton(const Row &row, const size_t i, const size_t count, const int credits) {
+        float MaxScroll(const size_t count) {
+            return std::max(0.0f, count * ROW_HEIGHT - ListView().height);
+        }
+
+        Button BuyButton(const Row &row, const size_t i, const float scroll, const int credits) {
             const Rectangle p = Panel();
-            const float h = RowHeight(count);
             const bool maxed = row.level >= row.max;
             const std::string text = maxed ? "MAX" : "Buy $" + std::to_string(row.cost);
-            return Button({p.x + p.width - 180, p.y + 70 + i * h, 150, h - 12}, text, {},
-                          !maxed && credits >= row.cost);
+            return Button({p.x + p.width - 180, ListView().y + i * ROW_HEIGHT - scroll, 150, ROW_HEIGHT - 12},
+                          text, {}, !maxed && credits >= row.cost);
         }
 
         Button CloseButton() {
@@ -93,12 +101,14 @@ namespace Game::SpacePirate {
 
         m_buttons.push_back(CloseButton()); // index 0, then one per row
         const auto rows = Rows(m_catalog, upgrades);
+        m_scroll = std::clamp(m_scroll, 0.0f, MaxScroll(rows.size()));
         for (size_t i = 0; i < rows.size(); i++)
-            m_buttons.push_back(BuyButton(rows[i], i, rows.size(), credits));
+            m_buttons.push_back(BuyButton(rows[i], i, m_scroll, credits));
     }
 
     void StationMenu::Open(const Screen screen) {
         m_screen = screen;
+        m_scroll = 0.0f;
         m_restoreLock = IsCursorHidden();
         if (m_restoreLock) EnableCursor();
     }
@@ -133,16 +143,27 @@ namespace Game::SpacePirate {
             return false;
         }
 
-        if (m_width != GetScreenWidth() || m_height != GetScreenHeight()) Build(upgrades, credits);
+        bool rebuild = m_width != GetScreenWidth() || m_height != GetScreenHeight();
+        const float wheel = GetMouseWheelMove();
+        if (m_screen == Screen::Upgrade && wheel != 0.0f) {
+            m_scroll -= wheel * SCROLL_STEP; // Build clamps it
+            rebuild = true;
+        }
+        if (rebuild) Build(upgrades, credits);
+
+        // Buttons scrolled out of view must not react
+        const bool inList = CheckCollisionPointRec(GetMousePosition(), ListView());
+        const auto active = [&](const size_t i) { return i == 0 || inList; };
 
         int clicked = -1;
+        bool hovering = false;
         for (size_t i = 0; i < m_buttons.size(); i++) {
-            if (m_buttons[i].IsEnabled() && m_buttons[i].Update(keys)) clicked = static_cast<int>(i);
+            auto &button = m_buttons[i];
+            if (!active(i) || !button.IsEnabled()) continue;
+            if (button.Update(keys)) clicked = static_cast<int>(i);
+            if (button.IsHovered()) hovering = true;
         }
-        SetMouseCursor(std::any_of(m_buttons.begin(), m_buttons.end(),
-                                   [](auto &b) { return b.IsEnabled() && b.IsHovered(); })
-                           ? MOUSE_CURSOR_POINTING_HAND
-                           : MOUSE_CURSOR_ARROW);
+        SetMouseCursor(hovering ? MOUSE_CURSOR_POINTING_HAND : MOUSE_CURSOR_ARROW);
 
         if (clicked < 0) return false;
 
@@ -199,10 +220,13 @@ namespace Game::SpacePirate {
         DrawText(TextFormat("Upgrades    $%d", credits), p.x + 30, p.y + 25, font + 6, theme.panelText);
 
         const auto rows = Rows(m_catalog, upgrades);
-        const float h = RowHeight(rows.size());
+        const Rectangle view = ListView();
+        constexpr float h = ROW_HEIGHT;
+
+        BeginScissorMode(view.x, view.y, view.width, view.height);
         for (size_t i = 0; i < rows.size(); i++) {
             const Row &row = rows[i];
-            const Rectangle square{p.x + 30, p.y + 70 + i * h, h - 12, h - 12};
+            const Rectangle square{p.x + 30, view.y + i * h - m_scroll, h - 12, h - 12};
             DrawRectangleRounded(square, 0.25f, 8, Fade(theme.accent, 0.3f));
 
             const auto it = m_icons.find(row.icon);
@@ -225,6 +249,16 @@ namespace Game::SpacePirate {
                 DrawRectangleRoundedLines(pip, 0.5f, 8, theme.pipOutline);
             }
         }
-        for (const auto &button: m_buttons) button.Draw();
+        for (size_t i = 1; i < m_buttons.size(); i++) m_buttons[i].Draw();
+        EndScissorMode();
+
+        // Scrollbar
+        if (const float maxScroll = MaxScroll(rows.size()); maxScroll > 0.0f) {
+            const float thumb = view.height * view.height / (view.height + maxScroll);
+            const float y = view.y + (view.height - thumb) * (m_scroll / maxScroll);
+            DrawRectangleRounded({p.x + p.width - 18, y, 6, thumb}, 1.0f, 6, theme.accent);
+        }
+
+        if (!m_buttons.empty()) m_buttons[0].Draw(); // close button sits outside the list
     }
 }
