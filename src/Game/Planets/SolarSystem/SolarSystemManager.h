@@ -6,6 +6,7 @@
 #define SPACEPIRATE_SOLARSYSTEMMANAGER_H
 
 #include <Game/Planets/CelestialBody/CelestialBodyManager.h>
+#include <Game/Planets/AsteroidBelt/AsteroidBeltManager.h>
 
 #include <memory>
 #include <vector>
@@ -32,7 +33,7 @@ namespace Game::SpacePirate {
 
         Vector3 GravityAt(Vector3 point) const;
 
-        void ResolveCollision(Vector3 &pos, float radius, Vector3 &velocity) const;
+        float ResolveCollision(Vector3 &pos, float radius, Vector3 &velocity) const;
 
         CelestialBodyManager *LookedAtBody(const Vector3 point, const Vector3 look,
                                            const float maxRadii) const;
@@ -40,6 +41,8 @@ namespace Game::SpacePirate {
         bool GetCoordinates(const std::string &planetID, Vector3 &out) const;
 
         void DrawMarkers(const Camera3D &cam, Vector3 shipPos) const;
+
+        void Unload() { m_belts.clear(); }
 
     private:
         void DrawStars(const Camera3D &cam);
@@ -52,25 +55,10 @@ namespace Game::SpacePirate {
 
         void drawBelts(const Camera3D &cam);
 
-        struct Asteroid {
-            float radius, angle, height, size, spin;
-            Vector3 axis;
-            int type;
-        };
-
         struct Nebula {
             Vector3 dir;
             float size;
             Color color;
-        };
-
-        struct Belt {
-            std::string parent;
-            Color color;
-            std::vector<Model> models;
-            std::vector<Asteroid> rocks;
-            float lodPixels{8.0f};
-            float nearDistance{8000.0f};
         };
 
     private:
@@ -93,7 +81,7 @@ namespace Game::SpacePirate {
         };
 
         std::vector<Star> m_stars;
-        std::vector<Belt> m_belts;
+        std::vector<std::unique_ptr<AsteroidBeltManager> > m_belts;
         std::vector<Nebula> m_nebulae;
 
         std::unordered_map<std::string, CelestialBodyManager *> m_byId;

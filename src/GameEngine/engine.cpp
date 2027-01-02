@@ -46,6 +46,7 @@ namespace GameEngine::SpacePirate {
         // Free GPU resources before the window closes
         m_station.reset();
         m_stationMenu.reset();
+        SolarSystem.Unload();
         m_menu.clear();
 
         CloseAudioDevice();

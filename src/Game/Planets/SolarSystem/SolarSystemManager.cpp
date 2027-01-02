@@ -81,14 +81,13 @@ namespace Game::SpacePirate {
         return total;
     }
 
-    void SolarSystemManager::ResolveCollision(Vector3 &pos, const float radius, Vector3 &velocity) const {
+    float SolarSystemManager::ResolveCollision(Vector3 &pos, const float radius, Vector3 &velocity) const {
+        float impact = 0.0f;
+
         for (const auto &planet: m_bodies) {
             const Vector3 away = Vector3Subtract(pos, planet->GetPosition());
             const float minDist = planet->GetBodyRadius() + radius;
-
-            if (Vector3Length(away) >= minDist) {
-                continue;
-            }
+            if (Vector3Length(away) >= minDist) continue;
 
             const Vector3 n = Vector3Normalize(away);
             pos = Vector3Add(planet->GetPosition(), Vector3Scale(n, minDist));
@@ -96,8 +95,17 @@ namespace Game::SpacePirate {
             const float into = Vector3DotProduct(velocity, n);
             if (into < 0.0f) {
                 velocity = Vector3Subtract(velocity, Vector3Scale(n, into));
+                impact = std::max(impact, -into);
             }
         }
+
+        for (const auto &belt: m_belts) {
+            const auto parent = m_byId.find(belt->GetParentID());
+            if (parent == m_byId.end()) continue;
+            impact = std::max(impact, belt->ResolveCollision(parent->second->GetPosition(), m_time,
+                                                             pos, radius, velocity));
+        }
+        return impact;
     }
 
     CelestialBodyManager *SolarSystemManager::LookedAtBody(const Vector3 point, const Vector3 look,
@@ -241,99 +249,18 @@ namespace Game::SpacePirate {
     void SolarSystemManager::loadBelts(const nlohmann::json &belts) {
         if (m_rock.meshCount == 0) m_rock = LoadModelFromMesh(GenMeshSphere(1.0f, 4, 5));
         m_rock.materials[0].shader = m_lit;
-
-        for (auto &belt: m_belts)
-            for (auto &m: belt.models) UnloadModel(m);
         m_belts.clear();
 
         for (const auto &b: belts) {
-            const auto c = b.value("color", std::vector<int>{150, 140, 125});
-            Belt belt{
-                b.value("parent", "sun"),
-                {
-                    static_cast<unsigned char>(c.at(0)),
-                    static_cast<unsigned char>(c.at(1)),
-                    static_cast<unsigned char>(c.at(2)),
-                    255
-                },
-                {}, {}
-            };
-
-            for (const auto &path: b.value("models", std::vector<std::string>{})) {
-                Model model = LoadModel(path.c_str());
-
-                if (model.meshCount == 0) {
-                    TraceLog(LOG_WARNING, "Asteroid model failed to load: %s", path.c_str());
-                    continue;
-                }
-
-                const BoundingBox box = GetModelBoundingBox(model);
-                const Vector3 ext = Vector3Subtract(box.max, box.min);
-                const float norm = 2.0f / std::max({ext.x, ext.y, ext.z});
-                const Vector3 mid = Vector3Scale(Vector3Add(box.min, box.max), 0.5f);
-                model.transform = MatrixMultiply(MatrixTranslate(-mid.x, -mid.y, -mid.z),
-                                                 MatrixScale(norm, norm, norm));
-                for (int i = 0; i < model.materialCount; ++i) model.materials[i].shader = m_lit;
-                belt.models.push_back(model);
-            }
-            if (belt.models.empty()) continue;
-
-            std::mt19937 rng(b.value("seed", 1));
-            auto range = [&](const float lo, const float hi) {
-                return std::uniform_real_distribution<float>(lo, hi)(rng);
-            };
-
-            const float inner = b.at("inner_radius"), outer = b.at("outer_radius");
-            const float half = b.value("height", 1000.0f) * 0.5f;
-            const float minSize = b.value("min_size", 20.0f), maxSize = b.value("max_size", 120.0f);
-            const int count = b.value("count", 2000);
-
-            for (int i = 0; i < count; ++i) {
-                belt.rocks.push_back({
-                    range(inner, outer), range(0, 2.0f * PI), range(-half, half),
-                    range(minSize, maxSize), range(0, 360),
-                    Vector3Normalize({range(-1, 1), range(-1, 1), range(0.1f, 1)}),
-                    static_cast<int>(rng() % belt.models.size())
-                });
-            }
-
-            belt.lodPixels = b.value("lod_pixels", 8.0f);
-            belt.nearDistance = b.value("near_distance", 8000.0f);
-            m_belts.push_back(std::move(belt));
+            auto belt = std::make_unique<AsteroidBeltManager>();
+            if (belt->Load(b, m_lit)) m_belts.push_back(std::move(belt));
         }
     }
 
     void SolarSystemManager::drawBelts(const Camera3D &cam) {
-        const Vector3 forward = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
-        const float tanV = std::tan(cam.fovy * 0.5f * DEG2RAD);
-        const float aspect = static_cast<float>(GetScreenWidth()) / GetScreenHeight();
-        const float cosCone = 1.0f / std::sqrt(1.0f + tanV * tanV * (1.0f + aspect * aspect));
-        const float focal = GetScreenHeight() * 0.5f / tanV;
-
         for (const auto &belt: m_belts) {
-            const auto parent = m_byId.find(belt.parent);
-            if (parent == m_byId.end()) continue;
-            const Vector3 c = parent->second->GetPosition();
-
-            for (const auto &r: belt.rocks) {
-                const float period = 3600.0f * std::pow(r.radius / 40000.0f, 1.5f);
-                const float a = r.angle + 2.0f * PI / period * m_time;
-                const Vector3 p{c.x + r.radius * std::cos(a), c.y + r.height, c.z - r.radius * std::sin(a)};
-
-                const Vector3 to = Vector3Subtract(p, cam.position);
-                const float dist = Vector3Length(to);
-                if (Vector3DotProduct(to, forward) < dist * cosCone - r.size * 2.0f) continue; // off screen
-
-                const float pixels = r.size * focal / dist; // radius on screen
-
-                if (dist < belt.nearDistance || pixels > belt.lodPixels) {
-                    DrawModelEx(belt.models[r.type], p, r.axis, r.spin, {r.size, r.size, r.size}, WHITE);
-                } else if (pixels > 2.0f) {
-                    DrawModelEx(m_rock, p, r.axis, r.spin, {r.size, r.size * 0.7f, r.size * 0.85f}, belt.color);
-                } else {
-                    DrawLine3D(p, {p.x, p.y + dist * 0.0012f, p.z}, belt.color);
-                }
-            }
+            const auto parent = m_byId.find(belt->GetParentID());
+            if (parent != m_byId.end()) belt->Draw(cam, parent->second->GetPosition(), m_time, m_rock);
         }
     }
 
