@@ -35,4 +35,10 @@ Hugo.Benard (https://sketchfab.com/Hugo.Benard) licensed under CC-BY-4.0 (http:/
 <li>Neptune: This work is based on "Neptune" (https://sketchfab.com/3d-models/neptune-2a6f9ccc5c724a709912774caa197b77) by Nestaeric (https://sketchfab.com/Nestaeric) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</li>
 </ol>
 
+<h6> Asteroids </h6>
+<ol>
+<li>This work is based on "Giant Asteroid (With purple accents)" (https://sketchfab.com/3d-models/giant-asteroid-with-purple-accents-8859aec0f2d5436ea86fae6e1ff66495) by Sir Sonaht (https://sketchfab.com/SirSonaht) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)</li>>
+<li>This work is based on "Asteroid" (https://sketchfab.com/3d-models/asteroid-d3b95b50c02a482d927f224b623bb83d) by kayra23 (https://sketchfab.com/kayra23) licensed under CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/)</li>
+</ol>
+
 

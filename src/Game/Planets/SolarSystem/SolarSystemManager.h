@@ -19,7 +19,7 @@ namespace Game::SpacePirate {
         float y{0};
         float z{0};
     };
-    
+
     class SolarSystemManager {
     public:
         void Update(float deltaTime);
@@ -69,6 +69,8 @@ namespace Game::SpacePirate {
             Color color;
             std::vector<Model> models;
             std::vector<Asteroid> rocks;
+            float lodPixels{8.0f};
+            float nearDistance{8000.0f};
         };
 
     private:
@@ -76,6 +78,7 @@ namespace Game::SpacePirate {
         Shader m_glowShader{};
 
         Texture2D m_glow{};
+        Model m_rock{};
 
         Color m_glowColor{WHITE};
         float m_glowSize{12000.0f};

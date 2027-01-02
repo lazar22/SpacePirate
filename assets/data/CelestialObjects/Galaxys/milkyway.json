@@ -71,6 +71,8 @@
       "count": 5000,
       "min_size": 20,
       "max_size": 200,
+      "near_distance": 8000,
+      "lod_pixels": 3,
       "color": [
         150,
         140,

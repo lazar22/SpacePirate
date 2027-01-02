@@ -239,6 +239,9 @@ namespace Game::SpacePirate {
     }
 
     void SolarSystemManager::loadBelts(const nlohmann::json &belts) {
+        if (m_rock.meshCount == 0) m_rock = LoadModelFromMesh(GenMeshSphere(1.0f, 4, 5));
+        m_rock.materials[0].shader = m_lit;
+
         for (auto &belt: m_belts)
             for (auto &m: belt.models) UnloadModel(m);
         m_belts.clear();
@@ -294,12 +297,19 @@ namespace Game::SpacePirate {
                 });
             }
 
-            TraceLog(LOG_INFO, "Belt: %d models, %d rocks", (int) belt.models.size(), (int) belt.rocks.size());
+            belt.lodPixels = b.value("lod_pixels", 8.0f);
+            belt.nearDistance = b.value("near_distance", 8000.0f);
             m_belts.push_back(std::move(belt));
         }
     }
 
     void SolarSystemManager::drawBelts(const Camera3D &cam) {
+        const Vector3 forward = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
+        const float tanV = std::tan(cam.fovy * 0.5f * DEG2RAD);
+        const float aspect = static_cast<float>(GetScreenWidth()) / GetScreenHeight();
+        const float cosCone = 1.0f / std::sqrt(1.0f + tanV * tanV * (1.0f + aspect * aspect));
+        const float focal = GetScreenHeight() * 0.5f / tanV;
+
         for (const auto &belt: m_belts) {
             const auto parent = m_byId.find(belt.parent);
             if (parent == m_byId.end()) continue;
@@ -309,12 +319,19 @@ namespace Game::SpacePirate {
                 const float period = 3600.0f * std::pow(r.radius / 40000.0f, 1.5f);
                 const float a = r.angle + 2.0f * PI / period * m_time;
                 const Vector3 p{c.x + r.radius * std::cos(a), c.y + r.height, c.z - r.radius * std::sin(a)};
-                const float dist = Vector3Distance(cam.position, p);
 
-                if (dist > r.size * 400.0f) {
-                    DrawLine3D(p, {p.x, p.y + dist * 0.0012f, p.z}, belt.color);
-                } else {
+                const Vector3 to = Vector3Subtract(p, cam.position);
+                const float dist = Vector3Length(to);
+                if (Vector3DotProduct(to, forward) < dist * cosCone - r.size * 2.0f) continue; // off screen
+
+                const float pixels = r.size * focal / dist; // radius on screen
+
+                if (dist < belt.nearDistance || pixels > belt.lodPixels) {
                     DrawModelEx(belt.models[r.type], p, r.axis, r.spin, {r.size, r.size, r.size}, WHITE);
+                } else if (pixels > 2.0f) {
+                    DrawModelEx(m_rock, p, r.axis, r.spin, {r.size, r.size * 0.7f, r.size * 0.85f}, belt.color);
+                } else {
+                    DrawLine3D(p, {p.x, p.y + dist * 0.0012f, p.z}, belt.color);
                 }
             }
         }
