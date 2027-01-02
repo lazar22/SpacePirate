@@ -5,12 +5,25 @@
 #ifndef SPACEPIRATE_ASTEROIDBELTMANAGER_H
 #define SPACEPIRATE_ASTEROIDBELTMANAGER_H
 
+#include <cmath>
 #include <string>
 #include <vector>
 #include <nlohmann/json_fwd.hpp>
 #include "raylib.h"
 
 namespace Game::SpacePirate {
+    struct AsteroidHit {
+        bool touched{false};
+        float speed{0.0f}; // closing speed
+        float mass{0.0f}; // 1.0 = a rock of size 60
+    };
+
+    inline AsteroidHit Stronger(const AsteroidHit &a, const AsteroidHit &b) {
+        if (!a.touched) return b;
+        if (!b.touched) return a;
+        return a.speed * std::sqrt(a.mass) >= b.speed * std::sqrt(b.mass) ? a : b;
+    }
+
     class AsteroidBeltManager {
     public:
         AsteroidBeltManager() = default;
@@ -25,7 +38,8 @@ namespace Game::SpacePirate {
 
         void Draw(const Camera3D &cam, Vector3 center, float time, const Model &simpleRock) const;
 
-        float ResolveCollision(Vector3 center, float time, Vector3 &pos, float radius, Vector3 &velocity) const;
+        AsteroidHit ResolveCollision(Vector3 center, float time, Vector3 &pos, float radius,
+                                     Vector3 &velocity, Vector3 shipVelocity) const;
 
         const std::string &GetParentID() const { return m_parentID; }
 

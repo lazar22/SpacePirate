@@ -11,6 +11,15 @@
     ]
   },
   {
+    "id": "shield_reflection",
+    "name": "Shield Reflection",
+    "icon": "textures/upgrades/shield_reflection.png",
+    "per_level": 1,
+    "costs": [
+      2000
+    ]
+  },
+  {
     "id": "speed",
     "name": "Speed",
     "icon": "textures/upgrades/speed.png",
@@ -77,6 +86,28 @@
       300,
       500,
       800
+    ]
+  },
+  {
+    "id": "shield_cooldown",
+    "name": "Shield Cooldown",
+    "icon": "textures/upgrades/shield_cooldown.png",
+    "per_level": 1.0,
+    "costs": [
+      400,
+      700,
+      1100
+    ]
+  },
+  {
+    "id": "shield_regen",
+    "name": "Shield Regeneration",
+    "icon": "textures/upgrades/shield_regen.png",
+    "per_level": 0.25,
+    "costs": [
+      400,
+      700,
+      1100
     ]
   }
 ]

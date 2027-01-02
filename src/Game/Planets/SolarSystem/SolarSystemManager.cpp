@@ -81,9 +81,8 @@ namespace Game::SpacePirate {
         return total;
     }
 
-    float SolarSystemManager::ResolveCollision(Vector3 &pos, const float radius, Vector3 &velocity) const {
-        float impact = 0.0f;
-
+    AsteroidHit SolarSystemManager::ResolveCollision(Vector3 &pos, const float radius, Vector3 &velocity,
+                                                     const Vector3 shipVelocity) const {
         for (const auto &planet: m_bodies) {
             const Vector3 away = Vector3Subtract(pos, planet->GetPosition());
             const float minDist = planet->GetBodyRadius() + radius;
@@ -93,19 +92,18 @@ namespace Game::SpacePirate {
             pos = Vector3Add(planet->GetPosition(), Vector3Scale(n, minDist));
 
             const float into = Vector3DotProduct(velocity, n);
-            if (into < 0.0f) {
-                velocity = Vector3Subtract(velocity, Vector3Scale(n, into));
-                impact = std::max(impact, -into);
-            }
+            if (into < 0.0f) velocity = Vector3Subtract(velocity, Vector3Scale(n, into));
         }
 
+        AsteroidHit strongest{};
         for (const auto &belt: m_belts) {
             const auto parent = m_byId.find(belt->GetParentID());
             if (parent == m_byId.end()) continue;
-            impact = std::max(impact, belt->ResolveCollision(parent->second->GetPosition(), m_time,
-                                                             pos, radius, velocity));
+            strongest = Stronger(strongest, belt->ResolveCollision(parent->second->GetPosition(), m_time,
+                                                                   pos, radius, velocity, shipVelocity));
         }
-        return impact;
+
+        return strongest;
     }
 
     CelestialBodyManager *SolarSystemManager::LookedAtBody(const Vector3 point, const Vector3 look,

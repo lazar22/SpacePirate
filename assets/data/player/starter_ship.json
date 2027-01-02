@@ -66,9 +66,28 @@
     "shield": {
       "level": 0,
       "max": 2
+    },
+    "shield_reflection": {
+      "level": 0,
+      "max": 1
+    },
+    "shield_cooldown": {
+      "level": 0,
+      "max": 3
+    },
+    "shield_regen": {
+      "level": 0,
+      "max": 3
     }
   },
+  "shield_stats": {
+    "regen_delay": 5.0,
+    "regen_rate": 2.0,
+    "regen_accel": 1.5,
+    "regen_max_rate": 20.0
+  },
   "player_model_path": "models/player/starterShip/starter_ship.gltf",
+  "energy_shiled_model_path": "models/EnergyShield/spherical_hex_force_field.glb",
   "model_size": 2.0,
   "isUnlocked": true
 }

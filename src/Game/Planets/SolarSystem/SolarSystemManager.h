@@ -33,7 +33,7 @@ namespace Game::SpacePirate {
 
         Vector3 GravityAt(Vector3 point) const;
 
-        float ResolveCollision(Vector3 &pos, float radius, Vector3 &velocity) const;
+        AsteroidHit ResolveCollision(Vector3 &pos, float radius, Vector3 &velocity, Vector3 shipVelocity) const;
 
         CelestialBodyManager *LookedAtBody(const Vector3 point, const Vector3 look,
                                            const float maxRadii) const;

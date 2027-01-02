@@ -79,9 +79,26 @@ namespace Game::SpacePirate {
             m_currentPos = Vector3Lerp(m_currentPos, assist.onPath, 1.0f - std::exp(-assist.pullRate * deltaTime));
         }
 
+        const Vector3 shipVelocity = deltaTime > 0.0f
+                                         ? Vector3Scale(Vector3Subtract(m_currentPos, frameStart), 1.0f / deltaTime)
+                                         : Vector3{};
+
         const Vector3 beforeHit = m_currentPos;
-        solar_system.ResolveCollision(m_currentPos, m_modelSize * 0.04f, m_gravityVelocity);
+        const AsteroidHit hit = solar_system.ResolveCollision(m_currentPos, m_modelSize * 0.04f,
+                                                              m_gravityVelocity, shipVelocity);
         if (Vector3Distance(beforeHit, m_currentPos) > 0.001f) m_sling.Cancel();
+
+        m_energyShield.Update(deltaTime, m_shieldBar);
+        m_collisionCooldown = std::max(0.0f, m_collisionCooldown - deltaTime);
+
+        if (hit.touched) {
+            m_energyShield.Show(m_shieldBar);
+            if (m_collisionCooldown <= 0.0f && hit.speed > 50.0f) {
+                // 25 damage at speed 500 against a mass 1 rock
+                TakeDamage(25.0f * (hit.speed / 500.0f) * std::sqrt(hit.mass), DamageType::Collision);
+                m_collisionCooldown = 0.5f;
+            }
+        }
 
         if (deltaTime > 0.0f) {
             m_actualSpeed = Vector3Distance(frameStart, m_currentPos) / deltaTime;
@@ -160,6 +177,8 @@ namespace Game::SpacePirate {
         m_movementStats.acceleration += bonus("acceleration");
         m_movementController->SetStats(m_movementStats);
         m_sling.SetTier(static_cast<int>(bonus("slingshot")));
+        m_energyShield.SetReflection(bonus("shield_reflection") > 0.0f);
+        m_energyShield.SetRegenUpgrades(bonus("shield_cooldown"), bonus("shield_regen"));
 
         BarStat *bars[] = {&m_healthBar, &m_fuelBar, &m_boostBar, &m_plasmaBar, &m_shieldBar};
         const char *ids[] = {"health", "fuel", "boost", "plasma", "shield"};
@@ -168,6 +187,11 @@ namespace Game::SpacePirate {
             if (justBought) bars[i]->current += max - bars[i]->max;
             bars[i]->max = max;
         }
+    }
+
+    void PlayerController::TakeDamage(const float damage, const DamageType type) {
+        const float hull = m_energyShield.Absorb(damage, type, m_shieldBar);
+        m_healthBar.current = std::max(0.0f, m_healthBar.current - hull);
     }
 
     void PlayerController::loadStats(const nlohmann::json &stats) {
@@ -213,6 +237,15 @@ namespace Game::SpacePirate {
         m_baseStats = m_movementStats;
         const BarStat *bars[] = {&m_healthBar, &m_fuelBar, &m_boostBar, &m_plasmaBar, &m_shieldBar};
         for (int i = 0; i < 5; i++) m_baseMax[i] = bars[i]->max;
+
+        m_energyShield.Load(stats.at("energy_shiled_model_path").get<std::string>(), m_modelSize * 1.8f);
+        const auto shield = stats.value("shield_stats", nlohmann::json::object());
+        m_energyShield.SetRegenStats({
+            shield.value("regen_delay", 5.0f),
+            shield.value("regen_rate", 2.0f),
+            shield.value("regen_accel", 1.5f),
+            shield.value("regen_max_rate", 20.0f)
+        });
     }
 
     void PlayerController::loadBars(const nlohmann::json &barsJson, const std::string_view key, BarStat &out) {

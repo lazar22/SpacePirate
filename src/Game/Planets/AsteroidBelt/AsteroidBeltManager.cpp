@@ -99,16 +99,16 @@ namespace Game::SpacePirate {
         }
     }
 
-    float AsteroidBeltManager::ResolveCollision(const Vector3 center, const float time, Vector3 &pos,
-                                                const float radius, Vector3 &velocity) const {
+    AsteroidHit AsteroidBeltManager::ResolveCollision(Vector3 center, float time, Vector3 &pos, float radius,
+                                                      Vector3 &velocity, Vector3 shipVelocity) const {
         const float shipOrbit = std::hypot(pos.x - center.x, pos.z - center.z);
         const float margin = m_maxSize + radius;
-        if (shipOrbit < m_inner - margin || shipOrbit > m_outer + margin) return 0.0f; // not in the belt
+        if (shipOrbit < m_inner - margin || shipOrbit > m_outer + margin) return {}; // not in the belt
 
-        float impact = 0.0f;
+        AsteroidHit strongest{};
         for (const auto &r: m_rocks) {
             const float minDist = r.size * 0.8f + radius;
-            
+
             if (std::fabs(pos.y - center.y - r.height) > minDist) continue;
             if (std::fabs(shipOrbit - r.radius) > minDist) continue;
 
@@ -125,12 +125,16 @@ namespace Game::SpacePirate {
             pos = Vector3Add(p, Vector3Scale(n, minDist));
 
             const Vector3 rockVel{-r.radius * w * std::sin(a), 0.0f, -r.radius * w * std::cos(a)};
+
+            const float closing = -Vector3DotProduct(Vector3Subtract(shipVelocity, rockVel), n);
+            const float s = r.size / 60.0f;
+            strongest = Stronger(strongest, {true, std::max(0.0f, closing), s * s * s});
+
             const float into = Vector3DotProduct(Vector3Subtract(velocity, rockVel), n);
             if (into < 0.0f) {
                 velocity = Vector3Subtract(velocity, Vector3Scale(n, into * 1.3f)); // small bounce
-                impact = std::max(impact, -into);
             }
         }
-        return impact;
+        return strongest;
     }
 }

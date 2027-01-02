@@ -5,21 +5,17 @@
 #ifndef SPACEPIRATE_PLAYERCONTROLLER_H
 #define SPACEPIRATE_PLAYERCONTROLLER_H
 
-#include "MovementController/MovementController.h"
-
 #include <nlohmann/json.hpp>
 
-#include "CameraController/CameraController.h"
-#include "GameEngine/ModelLoader/ModelLoader.h"
+#include "EnergyShieldController/EnergyShieldController.h"
 #include "Game/Planets/SolarSystem/SolarSystemManager.h"
 #include "SlingshotController/SlingshotController.h"
+#include "MovementController/MovementController.h"
+#include "GameEngine/ModelLoader/ModelLoader.h"
+#include "CameraController/CameraController.h"
+#include "BarStat.h"
 
 namespace Game::SpacePirate {
-    struct BarStat {
-        float max{100.0f};
-        float current{100.0f};
-    };
-
     struct PlayerBars {
         BarStat health{};
         BarStat fuel{};
@@ -55,6 +51,9 @@ namespace Game::SpacePirate {
 
         void SetCarry(const Vector3 &delta) { m_carry = delta; }
 
+        void TakeDamage(float damage, DamageType type);
+
+        void DrawShield() const { m_energyShield.Draw(m_currentPos); }
 
 #if defined(_DEBUG) || !defined(NDEBUG)
         void Teleport(const SolarSystemManager &solar_system);
@@ -88,11 +87,14 @@ namespace Game::SpacePirate {
         float m_shipBoost{1.0f};
         float m_FOV{60.0f};
         float m_baseMax[5]{};
+        float m_collisionCooldown{0.0f};
 
         MovementController *m_movementController{nullptr};
 
         SlingshotController m_sling;
         Vector3 m_heading{0.0f, 0.0f, 1.0f};
+
+        EnergyShieldController m_energyShield;
 
         PlayerMovement m_movementStats{};
         PlayerMovement m_baseStats{};

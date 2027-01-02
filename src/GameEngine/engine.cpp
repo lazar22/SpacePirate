@@ -143,6 +143,7 @@ namespace GameEngine::SpacePirate {
         player->Draw();
         m_station->Draw();
         SolarSystem.Draw(player->GetCamera());
+        player->DrawShield();
 
 #if (DEBUG)
         DrawCircle3D({0.0f, 0.0f, 0.0f}, 3.0f, {1.0f, 0.0f, 0.0f}, 90.0f, YELLOW);
