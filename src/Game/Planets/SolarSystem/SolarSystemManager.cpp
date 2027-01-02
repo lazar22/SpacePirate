@@ -5,6 +5,7 @@
 #include "SolarSystemManager.h"
 
 #include <iostream>
+#include <random>
 
 #include "raymath.h"
 #include "rlgl.h"
@@ -16,9 +17,13 @@ namespace Game::SpacePirate {
             planet->UpdateOrbit(deltaTime);
             planet->Update(deltaTime, {0, 0, 0});
         }
+
+        m_time += deltaTime;
     }
 
     void SolarSystemManager::Draw(const Camera3D &cam) {
+        DrawStars(cam);
+
         if (m_sun) {
             const Vector3 sun = m_sun->GetPosition();
             SetShaderValue(m_lit, GetShaderLocation(m_lit, "sunPos"), &sun, SHADER_UNIFORM_VEC3);
@@ -27,6 +32,8 @@ namespace Game::SpacePirate {
         for (auto &planet: m_bodies) {
             planet->Draw(planet->GetPosition());
         }
+
+        drawBelts(cam);
 
         if (m_sun) {
             rlDrawRenderBatchActive();
@@ -115,6 +122,10 @@ namespace Game::SpacePirate {
 
     bool SolarSystemManager::BeginLoad(const nlohmann::json &path) {
         loadShaders(path);
+
+        loadStars(path.value("sky", nlohmann::json::object()));
+        loadBelts(path.value("asteroid_belts", nlohmann::json::array()));
+
         return true;
     }
 
@@ -175,6 +186,140 @@ namespace Game::SpacePirate {
         UnloadImage(img);
     }
 
+    void SolarSystemManager::loadStars(const nlohmann::json &sky) {
+        m_stars.clear();
+        m_nebulae.clear();
+        std::mt19937 rng(sky.value("seed", 1));
+        std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+
+        const float share = sky.value("band_share", 0.5f);
+        const float width = sky.value("band_width", 0.125f);
+        const float tilt = sky.value("band_tilt", 60.0f) * DEG2RAD;
+
+        using Palette = std::vector<std::vector<int> >;
+        const auto starColors = sky.value("star_colors", Palette{{255, 255, 255}});
+        const auto nebulaColors = sky.value("nebula_colors", Palette{{90, 60, 160}});
+
+        auto direction = [&](bool band) {
+            const float y = (unit(rng) * 2.0f - 1.0f) * (band ? width : 1.0f);
+            const float a = unit(rng) * 2.0f * PI;
+            const float h = std::sqrt(1.0f - y * y);
+            return Vector3RotateByAxisAngle({h * std::cos(a), y, h * std::sin(a)}, {1, 0, 0}, tilt);
+        };
+
+        const int count = sky.value("star_count", 6000);
+        for (int i = 0; i < count; ++i) {
+            const bool band = unit(rng) < share;
+            const Vector3 d = direction(band);
+            const float k = (60.0f + unit(rng) * (band ? 100.0f : 195.0f)) / 255.0f;
+            const auto &c = starColors[rng() % starColors.size()];
+            m_stars.push_back({
+                d, {
+                    static_cast<unsigned char>(c[0] * k),
+                    static_cast<unsigned char>(c[1] * k),
+                    static_cast<unsigned char>(c[2] * k), 255
+                }
+            });
+        }
+
+        const int clouds = sky.value("nebula_count", 0);
+        const auto alpha = static_cast<unsigned char>(sky.value("nebula_alpha", 18));
+        for (int i = 0; i < clouds; ++i) {
+            const Vector3 d = direction(true);
+            const float size = 80.0f + unit(rng) * 220.0f;
+            const auto &c = nebulaColors[rng() % nebulaColors.size()];
+            m_nebulae.push_back({
+                d, size, {
+                    static_cast<unsigned char>(c[0]),
+                    static_cast<unsigned char>(c[1]),
+                    static_cast<unsigned char>(c[2]), alpha
+                }
+            });
+        }
+    }
+
+    void SolarSystemManager::loadBelts(const nlohmann::json &belts) {
+        for (auto &belt: m_belts)
+            for (auto &m: belt.models) UnloadModel(m);
+        m_belts.clear();
+
+        for (const auto &b: belts) {
+            const auto c = b.value("color", std::vector<int>{150, 140, 125});
+            Belt belt{
+                b.value("parent", "sun"),
+                {
+                    static_cast<unsigned char>(c.at(0)),
+                    static_cast<unsigned char>(c.at(1)),
+                    static_cast<unsigned char>(c.at(2)),
+                    255
+                },
+                {}, {}
+            };
+
+            for (const auto &path: b.value("models", std::vector<std::string>{})) {
+                Model model = LoadModel(path.c_str());
+
+                if (model.meshCount == 0) {
+                    TraceLog(LOG_WARNING, "Asteroid model failed to load: %s", path.c_str());
+                    continue;
+                }
+
+                const BoundingBox box = GetModelBoundingBox(model);
+                const Vector3 ext = Vector3Subtract(box.max, box.min);
+                const float norm = 2.0f / std::max({ext.x, ext.y, ext.z});
+                const Vector3 mid = Vector3Scale(Vector3Add(box.min, box.max), 0.5f);
+                model.transform = MatrixMultiply(MatrixTranslate(-mid.x, -mid.y, -mid.z),
+                                                 MatrixScale(norm, norm, norm));
+                for (int i = 0; i < model.materialCount; ++i) model.materials[i].shader = m_lit;
+                belt.models.push_back(model);
+            }
+            if (belt.models.empty()) continue;
+
+            std::mt19937 rng(b.value("seed", 1));
+            auto range = [&](const float lo, const float hi) {
+                return std::uniform_real_distribution<float>(lo, hi)(rng);
+            };
+
+            const float inner = b.at("inner_radius"), outer = b.at("outer_radius");
+            const float half = b.value("height", 1000.0f) * 0.5f;
+            const float minSize = b.value("min_size", 20.0f), maxSize = b.value("max_size", 120.0f);
+            const int count = b.value("count", 2000);
+
+            for (int i = 0; i < count; ++i) {
+                belt.rocks.push_back({
+                    range(inner, outer), range(0, 2.0f * PI), range(-half, half),
+                    range(minSize, maxSize), range(0, 360),
+                    Vector3Normalize({range(-1, 1), range(-1, 1), range(0.1f, 1)}),
+                    static_cast<int>(rng() % belt.models.size())
+                });
+            }
+
+            TraceLog(LOG_INFO, "Belt: %d models, %d rocks", (int) belt.models.size(), (int) belt.rocks.size());
+            m_belts.push_back(std::move(belt));
+        }
+    }
+
+    void SolarSystemManager::drawBelts(const Camera3D &cam) {
+        for (const auto &belt: m_belts) {
+            const auto parent = m_byId.find(belt.parent);
+            if (parent == m_byId.end()) continue;
+            const Vector3 c = parent->second->GetPosition();
+
+            for (const auto &r: belt.rocks) {
+                const float period = 3600.0f * std::pow(r.radius / 40000.0f, 1.5f);
+                const float a = r.angle + 2.0f * PI / period * m_time;
+                const Vector3 p{c.x + r.radius * std::cos(a), c.y + r.height, c.z - r.radius * std::sin(a)};
+                const float dist = Vector3Distance(cam.position, p);
+
+                if (dist > r.size * 400.0f) {
+                    DrawLine3D(p, {p.x, p.y + dist * 0.0012f, p.z}, belt.color);
+                } else {
+                    DrawModelEx(belt.models[r.type], p, r.axis, r.spin, {r.size, r.size, r.size}, WHITE);
+                }
+            }
+        }
+    }
+
     bool SolarSystemManager::GetCoordinates(const std::string &planetID, Vector3 &out) const {
         for (auto &planet: m_bodies) {
             if (planet->GetID() == planetID) {
@@ -184,5 +329,48 @@ namespace Game::SpacePirate {
         }
 
         return false;
+    }
+
+    void SolarSystemManager::DrawMarkers(const Camera3D &cam, const Vector3 shipPos) const {
+        const Vector3 forward = Vector3Normalize(Vector3Subtract(cam.target, cam.position));
+
+        for (const auto &body: m_bodies) {
+            const Vector3 pos = body->GetPosition();
+            const Vector3 to = Vector3Subtract(pos, cam.position);
+            const float dist = Vector3Distance(shipPos, pos);
+
+            if (Vector3DotProduct(to, forward) <= 0) continue; // behind you
+            if (body->IsMoon() && dist > 10000.0f) continue; // avoids label clutter
+
+            const float pixels = body->GetBodyRadius() / Vector3Length(to)
+                                 / std::tan(cam.fovy * 0.5f * DEG2RAD) * GetScreenHeight() * 0.5f;
+
+            if (pixels > 8.0f) continue; // already easy to see
+
+            const Vector2 s = GetWorldToScreen(pos, cam);
+            DrawCircleLines(static_cast<int>(s.x), static_cast<int>(s.y), 6, SKYBLUE);
+            DrawText(TextFormat("%s  %.0f", body->GetID().c_str(), dist),
+                     static_cast<int>(s.x) + 10,
+                     static_cast<int>(s.y) - 6,
+                     12,
+                     SKYBLUE);
+        }
+    }
+
+    void SolarSystemManager::DrawStars(const Camera3D &cam) {
+        rlDisableDepthMask();
+
+        BeginBlendMode(BLEND_ADDITIVE);
+        for (const auto &n: m_nebulae)
+            DrawBillboard(cam, m_glow, Vector3Add(cam.position, Vector3Scale(n.dir, 500.0f)), n.size, n.color);
+        EndBlendMode();
+
+        for (const auto &s: m_stars) {
+            const Vector3 p = Vector3Add(cam.position, Vector3Scale(s.dir, 500.0f));
+            DrawLine3D(p, Vector3Add(p, {0, 1.0f, 0}), s.color);
+        }
+
+        rlDrawRenderBatchActive();
+        rlEnableDepthMask();
     }
 }

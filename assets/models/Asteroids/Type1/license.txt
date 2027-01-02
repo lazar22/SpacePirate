@@ -1,0 +1,11 @@
+Model Information:
+* title:	Giant Asteroid (With purple accents)
+* source:	https://sketchfab.com/3d-models/giant-asteroid-with-purple-accents-8859aec0f2d5436ea86fae6e1ff66495
+* author:	Sir Sonaht (https://sketchfab.com/SirSonaht)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Giant Asteroid (With purple accents)" (https://sketchfab.com/3d-models/giant-asteroid-with-purple-accents-8859aec0f2d5436ea86fae6e1ff66495) by Sir Sonaht (https://sketchfab.com/SirSonaht) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

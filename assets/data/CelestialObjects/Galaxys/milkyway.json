@@ -14,6 +14,79 @@
     "glow_size": 12000,
     "ambient": 0.08
   },
+  "sky": {
+    "star_count": 6000,
+    "band_share": 0.5,
+    "band_width": 0.125,
+    "band_tilt": 60,
+    "seed": 1,
+    "star_colors": [
+      [
+        255,
+        255,
+        255
+      ],
+      [
+        170,
+        195,
+        255
+      ],
+      [
+        255,
+        225,
+        180
+      ],
+      [
+        255,
+        180,
+        150
+      ]
+    ],
+    "nebula_count": 120,
+    "nebula_colors": [
+      [
+        90,
+        60,
+        160
+      ],
+      [
+        40,
+        90,
+        160
+      ],
+      [
+        150,
+        60,
+        90
+      ]
+    ],
+    "nebula_alpha": 18
+  },
+  "asteroid_belts": [
+    {
+      "parent": "sun",
+      "inner_radius": 58000,
+      "outer_radius": 73000,
+      "height": 1500,
+      "count": 5000,
+      "min_size": 20,
+      "max_size": 200,
+      "color": [
+        150,
+        140,
+        125
+      ],
+      "seed": 7,
+      "models": [
+        "models/Asteroids/Type1/scene.gltf",
+        "models/Asteroids/Type2/scene.gltf",
+        "models/Asteroids/Type3/scene.gltf",
+        "models/Asteroids/Type4/scene.gltf",
+        "models/Asteroids/Type5/scene.gltf",
+        "models/Asteroids/Type6/scene.gltf"
+      ]
+    }
+  ],
   "planets_positions": [
     {
       "id": "sun",

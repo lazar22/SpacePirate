@@ -254,6 +254,10 @@ namespace GameEngine::SpacePirate {
         EndMode3D();
         DrawUI();
 
+        if (player != nullptr) {
+            SolarSystem.DrawMarkers(player->GetCamera(), player->GetPosition());
+        }
+
 #if defined(_DEBUG) || !defined(NDEBUG)
         if (player != nullptr) {
             player->Teleport(SolarSystem);

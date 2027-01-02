@@ -32,9 +32,7 @@ namespace Game::SpacePirate {
     }
 
     bool CelestialBodyManager::Load(const nlohmann::json &path) {
-#if defined(_DEBUG) || !defined(NDEBUG)
         m_statsID = path["id"];
-#endif
 
         const auto &spec = path.at("specification");
         m_stats.radius = spec.at("radius");

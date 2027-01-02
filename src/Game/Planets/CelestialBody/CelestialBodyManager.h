@@ -27,7 +27,7 @@ namespace Game::SpacePirate {
 
         void Draw(Vector3 pos);
 
-        float Mu() const;
+        float Mu(void) const;
 
         bool Load(const nlohmann::json &path);
 
@@ -41,15 +41,15 @@ namespace Game::SpacePirate {
 
         void SetShader(const Shader &shader) const { m_model.SetShader(shader); }
 
-#if defined(_DEBUG) || !defined(NDEBUG)
         std::string GetID(void) const { return m_statsID; }
-#endif
 
         float GetRadius(void) const { return m_stats.radius; }
 
         float GetBodyRadius(void) const { return m_bodyRadius; }
 
         float GetSurfaceGravity(void) const { return m_stats.surfaceGravity; }
+
+        bool IsMoon() const { return m_parent && m_parent->m_parent; }
 
     private:
         void RotateAroundItself(float deltaTime);
@@ -74,10 +74,7 @@ namespace Game::SpacePirate {
         float m_bodyRadius{0.0f};
 
         GameEngine::SpacePirate::ModelLoader m_model{};
-
-#if defined(_DEBUG) || !defined(NDEBUG)
         std::string m_statsID{};
-#endif
     };
 }
 
