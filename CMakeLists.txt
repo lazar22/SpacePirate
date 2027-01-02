@@ -12,10 +12,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(RAYLIB_SRC_DIR "C:/raylib/raylib" CACHE PATH "Path to raylib source folder")
 
-#if (MSVC)
-#    target_compile_options(SpacePirate PRIVATE /EHsc)
-#endif ()
-
 file(GLOB_RECURSE SPACEPIRATE_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
 )
@@ -38,6 +34,9 @@ target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
 add_executable(SpacePirate ${SPACEPIRATE_SOURCES})
 
+if (MSVC)
+    target_compile_options(SpacePirate PRIVATE /EHsc)
+endif ()
 
 target_include_directories(SpacePirate PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
